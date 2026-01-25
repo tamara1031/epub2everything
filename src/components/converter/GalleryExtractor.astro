@@ -1,18 +1,5 @@
 ---
 import ConverterTab from "./ConverterTab.astro";
-import { GalleryExtractorService } from "../../lib/strategies/gallery";
-
-const converter = new GalleryExtractorService();
-
-const convertFunction = async (
-    parser: any,
-    structure: any,
-    options: any,
-    updateProgress: any,
-) => {
-    const res = await converter.extract(parser, structure, updateProgress);
-    return { ...res, extension: "zip" };
-};
 
 const options = [
     {
@@ -30,7 +17,6 @@ const options = [
     title="Image Extractor (Gallery)"
     subtitle="Extract all images from EPUB as a ZIP"
     options={options}
-    convertFunction={convertFunction}
 >
     <svg
         slot="icon"

@@ -1,9 +1,5 @@
 ---
 import ConverterTab from "./ConverterTab.astro";
-import { MarkdownConverter as MarkdownStrategy } from "../../lib/strategies/markdown";
-
-const converter = new MarkdownStrategy();
-const convertFunction = converter.convert.bind(converter);
 
 const options = [
     {
@@ -27,7 +23,6 @@ const options = [
     title="Markdown Converter"
     subtitle="Convert EPUB to LLM-ready Markdown"
     options={options}
-    convertFunction={convertFunction}
 >
     <svg
         slot="icon"

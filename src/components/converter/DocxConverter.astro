@@ -1,9 +1,5 @@
 ---
 import ConverterTab from "./ConverterTab.astro";
-import { DocxConverter as DocxStrategy } from "../../lib/strategies/docx";
-
-const converter = new DocxStrategy();
-const convertFunction = converter.convert.bind(converter);
 
 const options = [
     {
@@ -26,7 +22,6 @@ const options = [
     title="Word Document (DOCX)"
     subtitle="Convert EPUB to editable Word files"
     options={options}
-    convertFunction={convertFunction}
 >
     <svg
         slot="icon"
