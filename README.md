@@ -17,22 +17,21 @@ A privacy-focused, client-side toolkit to convert **EPUB** books into your targe
 -   **Token Estimation**: Real-time token count estimation for LLM contexts.
 -   **PWA Support**: Installable on desktop and mobile for an app-like experience.
 
-## 🏗 Project Structure (DDD)
+## 🏗 Project Structure
 
-The project follows **Domain-Driven Design (DDD)** principles to separate concerns and ensure maintainability:
+The project follows a modular structure to separate UI, state, and business logic:
 
 ```text
 src/
-├── components/          # Astro UI Components
-│   ├── common/          # Shared UI (ToolButton, GitHubButton, etc.)
-│   └── converters/      # Specialist tool wrapper components
+├── components/          # UI Components
+│   ├── common/          # Shared Astro UI (Buttons, Shell)
+│   └── converter/       # Preact (TSX) Logic & Converter UI
 ├── lib/
-│   ├── domain/          # Core Business Logic
-│   │   ├── epub/        # EPUB Parser & Domain Models
-│   │   └── converter/   # Mapping & Conversion Services (Pure Logic)
-│   ├── application/     # Application Services (Facades)
-│   └── infrastructure/  # External integrations & UI Orchestration
-└── pages/               # Entry points (Astro)
+│   ├── epub/            # EPUB Parser & Models
+│   ├── stores/          # Nanostores for reactive state
+│   ├── strategies/      # Conversion strategies (Markdown, DOCX, etc.)
+│   └── utils/           # Shared helpers
+└── pages/               # Astro Routing & Pages entry points
 ```
 
 ## 🚀 Quick Start
@@ -67,9 +66,9 @@ src/
 
 ## 🧰 Tech Stack
 
--   **Frontend**: [Astro](https://astro.build/) (v5) + [Tailwind CSS](https://tailwindcss.com/) (v4)
--   **Architecture**: Domain-Driven Design (DDD)
--   **Processing**: Vanilla TypeScript (Client-side logic)
+-   **Frontend**: [Astro](https://astro.build/) (v5) + [Preact](https://preactjs.com/)
+-   **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4)
+-   **State Management**: [Nanostores](https://github.com/nanostores/nanostores)
 -   **Key Libraries**: [JSZip](https://stuk.github.io/jszip/), [Turndown](https://github.com/mixmark-io/turndown), [html-docx-js-typescript](https://github.com/tamara1031/epub2everything)
 
 ## ⚖️ Legal Disclaimer
