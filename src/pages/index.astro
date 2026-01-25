@@ -1,10 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import GitHubButton from "../components/common/GitHubButton.astro";
-import MarkdownConverter from "../components/converter/MarkdownConverter.astro";
-import DocxConverter from "../components/converter/DocxConverter.astro";
-import PdfConverter from "../components/converter/PdfConverter.astro";
-import GalleryExtractor from "../components/converter/GalleryExtractor.astro";
+import { MarkdownConverter } from "../components/converter/MarkdownConverter";
+import { DocxConverter } from "../components/converter/DocxConverter";
+import { PdfConverter } from "../components/converter/PdfConverter";
+import { GalleryExtractor } from "../components/converter/GalleryExtractor";
 import GlobalDropOverlay from "../components/common/GlobalDropOverlay.astro";
 import TabPanel from "../components/common/TabPanel.astro";
 import ToolButton from "../components/common/ToolButton.astro";
@@ -141,16 +141,16 @@ import ToolButton from "../components/common/ToolButton.astro";
 				class="relative max-w-5xl mx-auto min-h-[500px]"
 			>
 				<TabPanel id="md">
-					<MarkdownConverter />
+					<MarkdownConverter client:load />
 				</TabPanel>
 				<TabPanel id="docx">
-					<DocxConverter />
+					<DocxConverter client:load />
 				</TabPanel>
 				<TabPanel id="pdf">
-					<PdfConverter />
+					<PdfConverter client:load />
 				</TabPanel>
 				<TabPanel id="gallery">
-					<GalleryExtractor />
+					<GalleryExtractor client:load />
 				</TabPanel>
 			</div>
 

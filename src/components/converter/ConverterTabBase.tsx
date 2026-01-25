@@ -1,5 +1,5 @@
 import { type FunctionalComponent, type ComponentChildren } from 'preact';
-import { useState, useEffect, useMemo } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { ConversionContext, filesStore, isProcessing, activeTab, type UploaderMode, type FileItem } from '../../lib/stores/store';
 import { DropZone } from './DropZone';
 import { OptionCard } from './OptionCard';
@@ -8,17 +8,19 @@ import type { ConversionOptions, EpubStructure, ConversionResult } from '../../l
 import { EpubParser } from '../../lib/epub/parser';
 import { useStore } from '../../lib/stores/useStore';
 
-// Import strategies directly - they will be bundled client-side
-import { MarkdownConverter } from '../../lib/strategies/markdown';
-import { DocxConverter } from '../../lib/strategies/docx';
-import { PdfConverter } from '../../lib/strategies/pdf';
-import { GalleryExtractorService } from '../../lib/strategies/gallery';
-
 export interface OptionConfig {
     id: string;
     label: string;
     description: string;
     defaultValue?: boolean;
+}
+
+export interface StandardConverter {
+    convert: (parser: EpubParser, structure: EpubStructure, options: ConversionOptions, updateProgress: (val: number, text: string) => void) => Promise<ConversionResult>;
+}
+
+export interface GalleryConverter {
+    extract: (parser: EpubParser, structure: EpubStructure, updateProgress: (val: number, text: string) => void) => Promise<{ data: { name: string; data: string }[]; tokens: number }>;
 }
 
 interface Props {
@@ -28,38 +30,23 @@ interface Props {
     subtitle: string;
     options?: OptionConfig[];
     children?: ComponentChildren;
+    converter: StandardConverter | GalleryConverter;
+    isGalleryMode?: boolean;
 }
 
-// Get the appropriate converter based on mode
-function getConverter(mode: UploaderMode) {
-    switch (mode) {
-        case 'md':
-            return new MarkdownConverter();
-        case 'docx':
-            return new DocxConverter();
-        case 'pdf':
-            return new PdfConverter();
-        case 'gallery':
-            return new GalleryExtractorService();
-        default:
-            throw new Error(`Unknown mode: ${mode}`);
-    }
-}
-
-export const ConverterTab: FunctionalComponent<Props> = ({
+export const ConverterTabBase: FunctionalComponent<Props> = ({
     mode,
     color,
     title,
     subtitle,
     options = [],
-    children
+    children,
+    converter,
+    isGalleryMode = false
 }) => {
     const processing = useStore(isProcessing);
     const filesMap = useStore(filesStore);
     const files = filesMap[mode] || [];
-
-    // Memoize converter instance
-    const converter = useMemo(() => getConverter(mode), [mode]);
 
     // Initialize options state
     const [optionValues, setOptionValues] = useState<Record<string, boolean>>(() => {
@@ -121,16 +108,15 @@ export const ConverterTab: FunctionalComponent<Props> = ({
 
                 update({ cover: cover || undefined, status: 'converting', progress: 15 });
 
-                // Use the converter based on mode
                 let result: ConversionResult;
-                if (mode === 'gallery') {
-                    const galleryConverter = converter as GalleryExtractorService;
+                if (isGalleryMode) {
+                    const galleryConverter = converter as GalleryConverter;
                     const res = await galleryConverter.extract(parser, structure, (val: number, text: string) => {
                         update({ progress: val, progressText: text });
                     });
                     result = { ...res, extension: 'zip' };
                 } else {
-                    const standardConverter = converter as { convert: (p: EpubParser, s: EpubStructure, o: ConversionOptions, u: (v: number, t: string) => void) => Promise<ConversionResult> };
+                    const standardConverter = converter as StandardConverter;
                     result = await standardConverter.convert(parser, structure, conversionOptions, (val: number, text: string) => {
                         update({ progress: val, progressText: text });
                     });
