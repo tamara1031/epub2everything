@@ -245,4 +245,13 @@ export function setupGenericUploader(
     });
 
     btnProcessAll.addEventListener('click', runConversion);
+
+    // Global Drop Support
+    window.addEventListener('epub2everything:files-dropped', (e: any) => {
+        // Only process if the container is currently visible
+        const isHidden = container.closest('.hidden');
+        if (!isHidden && e.detail && e.detail.files) {
+            addFiles(e.detail.files);
+        }
+    });
 }
