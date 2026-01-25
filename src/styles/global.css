@@ -4,20 +4,20 @@
 @theme {
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    --color-glass-white: rgba(255, 255, 255, 0.7);
-    --color-glass-border: rgba(255, 255, 255, 0.3);
+    --color-glass-white: rgba(255, 255, 255, 0.4);
+    --color-glass-border: rgba(255, 255, 255, 0.2);
 }
 
 @layer base {
     body {
-        @apply bg-[#fafafa] text-zinc-900 antialiased;
+        @apply bg-[#fdfdfd] text-zinc-900 antialiased;
         font-family: var(--font-sans);
     }
 
-    /* Modern Scrollbar */
+    /* Modern Minimal Scrollbar */
     ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
     }
 
     ::-webkit-scrollbar-track {
@@ -31,18 +31,22 @@
 
 @layer utilities {
     .glass {
-        @apply backdrop-blur-xl bg-white/70 border border-white/20 shadow-xl;
+        @apply backdrop-blur-md bg-white/40 border border-white/20 shadow-sm;
+    }
+
+    .glass-card {
+        @apply bg-white border border-zinc-100 shadow-sm hover:shadow-md transition-all duration-300;
     }
 
     .glass-dark {
-        @apply backdrop-blur-xl bg-zinc-900/70 border border-white/10 shadow-xl;
+        @apply backdrop-blur-md bg-zinc-900/60 border border-white/5 shadow-xl;
     }
 
     /* Animations */
     .converter-box {
         opacity: 0;
-        transform: translateY(10px);
-        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translateY(8px);
+        transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .converter-box.reveal {
@@ -51,8 +55,10 @@
     }
 
     .text-gradient {
-        @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-blue-600;
+        @apply bg-clip-text text-transparent bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-600;
+    }
+
+    .active-outline {
+        @apply ring-2 ring-zinc-900 ring-offset-2;
     }
 }
-
-/* Animations Removed */

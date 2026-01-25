@@ -19,18 +19,9 @@ export const DropZone: FunctionalComponent<Props> = ({
     children,
     onFilesDropped
 }) => {
-    const colorClasses = {
-        indigo: "hover:border-indigo-400 bg-white hover:bg-indigo-50/30 text-indigo-600 bg-indigo-50",
-        blue: "hover:border-blue-400 bg-white hover:bg-blue-50/30 text-blue-600 bg-blue-50",
-        emerald: "hover:border-emerald-400 bg-white hover:bg-emerald-50/30 text-emerald-600 bg-emerald-50",
-        amber: "hover:border-amber-400 bg-white hover:bg-amber-50/30 text-amber-600 bg-amber-50",
-    } as Record<string, string>;
-
-    const c = (colorClasses[color] || colorClasses.indigo).split(" ");
-
     const handleDrop = (e: DragEvent) => {
         e.preventDefault();
-        (e.currentTarget as HTMLElement).classList.remove("border-indigo-400", "bg-indigo-50/50"); // Simplification: generic active state
+        (e.currentTarget as HTMLElement).classList.remove("border-zinc-900", "bg-zinc-50");
         if (e.dataTransfer?.files) {
             onFilesDropped(Array.from(e.dataTransfer.files));
         }
@@ -38,8 +29,11 @@ export const DropZone: FunctionalComponent<Props> = ({
 
     const handleDragOver = (e: DragEvent) => {
         e.preventDefault();
-        // Add active class logic if needed, strictly we need state or ref manipulation for classList
-        // reusing the logic from Astro component which added specific classes
+        (e.currentTarget as HTMLElement).classList.add("border-zinc-900", "bg-zinc-50");
+    };
+
+    const handleDragLeave = (e: DragEvent) => {
+        (e.currentTarget as HTMLElement).classList.remove("border-zinc-900", "bg-zinc-50");
     };
 
     const handleChange = (e: Event) => {
@@ -52,8 +46,9 @@ export const DropZone: FunctionalComponent<Props> = ({
 
     return (
         <label
-            className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition-all duration-300 cursor-pointer relative group border-zinc-200 block ${c[0]} ${c[1]} ${c[2]}`}
+            className="border-2 border-dashed border-zinc-100 rounded-3xl p-8 sm:p-14 text-center transition-all duration-300 cursor-pointer relative group bg-white hover:border-zinc-300 hover:bg-zinc-50/50 block"
             onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
             onDrop={handleDrop}
         >
             <input
@@ -63,15 +58,15 @@ export const DropZone: FunctionalComponent<Props> = ({
                 className="hidden"
                 onChange={handleChange}
             />
-            <div className="space-y-3 pointer-events-none">
-                <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center transition-all ${c[4]} group-hover:bg-opacity-100 group-hover:rotate-3 shadow-sm`}>
+            <div className="space-y-4 pointer-events-none">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-zinc-50 flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-2 group-hover:bg-white group-hover:shadow-sm">
                     {children}
                 </div>
-                <div>
-                    <p className="text-lg font-black text-zinc-900 tracking-tight">
+                <div className="max-w-xs mx-auto">
+                    <p className="text-xl font-semibold text-zinc-900 tracking-tight">
                         {title}
                     </p>
-                    <p className="text-sm text-zinc-400 mt-1 font-medium">
+                    <p className="text-sm text-zinc-400 mt-2 font-medium leading-relaxed">
                         {subtitle}
                     </p>
                 </div>

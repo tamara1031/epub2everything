@@ -9,19 +9,10 @@ interface Props {
     onChange: (checked: boolean) => void;
 }
 
-const colorClasses: Record<string, { checked: string; hover: string }> = {
-    indigo: { checked: 'bg-indigo-500 border-indigo-500', hover: 'group-hover:border-indigo-400' },
-    blue: { checked: 'bg-blue-500 border-blue-500', hover: 'group-hover:border-blue-400' },
-    emerald: { checked: 'bg-emerald-500 border-emerald-500', hover: 'group-hover:border-emerald-400' },
-    amber: { checked: 'bg-amber-500 border-amber-500', hover: 'group-hover:border-amber-400' },
-};
-
-export const OptionCard: FunctionalComponent<Props> = ({ id, label, description, checked, color, onChange }) => {
-    const colors = colorClasses[color] || colorClasses.indigo;
-
+export const OptionCard: FunctionalComponent<Props> = ({ id, label, description, checked, onChange }) => {
     return (
-        <label className="flex items-start gap-3 p-3 rounded-xl border border-zinc-100 bg-white hover:border-zinc-200 cursor-pointer transition-all group select-none flex-1 min-w-[140px]">
-            <div className={`relative flex items-center justify-center w-5 h-5 mt-0.5 rounded-md border-2 transition-all duration-200 flex-shrink-0 ${checked ? colors.checked : `border-zinc-300 ${colors.hover}`}`}>
+        <label className="flex items-start gap-4 p-4 rounded-xl border border-zinc-100 bg-white hover:border-zinc-300 cursor-pointer transition-all group select-none flex-1 min-w-[160px]">
+            <div className={`relative flex items-center justify-center w-5 h-5 mt-0.5 rounded border transition-all duration-200 flex-shrink-0 ${checked ? 'bg-zinc-900 border-zinc-900' : 'border-zinc-200 group-hover:border-zinc-400'}`}>
                 <input
                     type="checkbox"
                     id={id}
@@ -36,8 +27,8 @@ export const OptionCard: FunctionalComponent<Props> = ({ id, label, description,
                 )}
             </div>
             <div className="flex-1 min-w-0">
-                <div className="font-bold text-[13px] text-zinc-900 leading-tight mb-0.5">{label}</div>
-                <div className="text-[11px] text-zinc-400 leading-tight font-medium line-clamp-2">{description}</div>
+                <div className="font-semibold text-sm text-zinc-900 leading-tight mb-1">{label}</div>
+                <div className="text-xs text-zinc-400 leading-normal font-normal line-clamp-2">{description}</div>
             </div>
         </label>
     );

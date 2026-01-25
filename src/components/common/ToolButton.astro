@@ -10,36 +10,20 @@ const { id, title, description, color } = Astro.props;
 
 const colorMap = {
     indigo: {
-        bg: "bg-indigo-50",
         text: "text-indigo-600",
-        border: "border-indigo-600",
-        shadow: "shadow-indigo-100",
-        ring: "ring-indigo-50",
-        dot: "bg-indigo-600",
+        bg: "bg-indigo-50",
     },
     blue: {
-        bg: "bg-blue-50",
         text: "text-blue-600",
-        border: "border-blue-600",
-        shadow: "shadow-blue-100",
-        ring: "ring-blue-50",
-        dot: "bg-blue-600",
+        bg: "bg-blue-50",
     },
     emerald: {
-        bg: "bg-emerald-50",
         text: "text-emerald-600",
-        border: "border-emerald-600",
-        shadow: "shadow-emerald-100",
-        ring: "ring-emerald-50",
-        dot: "bg-emerald-600",
+        bg: "bg-emerald-50",
     },
     amber: {
-        bg: "bg-amber-50",
         text: "text-amber-600",
-        border: "border-amber-600",
-        shadow: "shadow-amber-100",
-        ring: "ring-amber-50",
-        dot: "bg-amber-600",
+        bg: "bg-amber-50",
     },
 };
 
@@ -49,29 +33,17 @@ const c = colorMap[color];
 <tab-button
     data-tab={id}
     data-color={color}
-    class="group relative cursor-pointer flex flex-row items-center gap-3 p-3 lg:p-4 rounded-2xl bg-white border-2 transition-all duration-300 border-zinc-100 opacity-80 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 hover:border-zinc-200 hover:-translate-y-0.5"
+    class="group cursor-pointer flex items-center gap-2 sm:gap-3 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full border-2 transition-all duration-300 border-transparent hover:bg-zinc-50"
 >
     <div
-        class=`flex-shrink-0 w-10 h-10 rounded-xl ${c.bg} ${c.text} flex items-center justify-center group-hover:scale-110 transition-transform`
+        class=`flex-shrink-0 flex items-center justify-center transition-transform group-hover:scale-110`
     >
         <slot />
     </div>
-    <div class="flex-1 text-left min-w-0">
-        <h3
-            class="font-bold text-zinc-900 text-xs sm:text-sm leading-tight truncate"
-        >
+    <div class="flex-1 text-left">
+        <h3 class="font-semibold text-zinc-900 text-sm leading-tight">
             {title}
         </h3>
-        <p
-            class="text-zinc-400 text-[9px] sm:text-[10px] leading-tight truncate"
-        >
-            {description}
-        </p>
-    </div>
-    <div
-        class="flex-shrink-0 active-dot opacity-0 transition-opacity duration-300"
-    >
-        <div class=`w-1.5 h-1.5 rounded-full ${c.dot} ring-4 ${c.ring}`></div>
     </div>
 </tab-button>
 
@@ -83,66 +55,44 @@ const c = colorMap[color];
 
         connectedCallback() {
             const id = this.dataset.tab;
-            const color = this.dataset.color || "indigo";
 
             this.unsubscribe = activeTab.subscribe((mode) => {
                 const isActive = mode === id;
-                const dot = this.querySelector(".active-dot");
-
-                // Get static values for class manipulation (must be defined in script or passed via define:vars)
-                const scriptColorMap: Record<
-                    string,
-                    { border: string; shadow: string }
-                > = {
-                    indigo: {
-                        border: "border-indigo-600",
-                        shadow: "shadow-indigo-100",
-                    },
-                    blue: {
-                        border: "border-blue-600",
-                        shadow: "shadow-blue-100",
-                    },
-                    emerald: {
-                        border: "border-emerald-600",
-                        shadow: "shadow-emerald-100",
-                    },
-                    amber: {
-                        border: "border-amber-600",
-                        shadow: "shadow-amber-100",
-                    },
-                };
-
-                const selectedColor =
-                    scriptColorMap[color] || scriptColorMap.indigo;
-                const borderClass = selectedColor.border;
-                const shadowClass = selectedColor.shadow;
 
                 if (isActive) {
                     this.classList.add(
-                        borderClass,
-                        "shadow-xl",
-                        shadowClass,
-                        "-translate-y-0.5",
+                        "bg-zinc-900",
+                        "hover:bg-zinc-800",
+                        "border-zinc-900",
                     );
                     this.classList.remove(
-                        "border-zinc-100",
-                        "opacity-80",
-                        "grayscale-[0.5]",
+                        "hover:bg-zinc-50",
+                        "border-transparent",
                     );
-                    dot?.classList.replace("opacity-0", "opacity-100");
+
+                    const text = this.querySelector("h3");
+                    if (text)
+                        text.classList.replace("text-zinc-900", "text-white");
+
+                    const svg = this.querySelector("svg");
+                    if (svg) svg.classList.add("text-white");
                 } else {
                     this.classList.remove(
-                        borderClass,
-                        "shadow-xl",
-                        shadowClass,
-                        "-translate-y-0.5",
+                        "bg-zinc-900",
+                        "hover:bg-zinc-800",
+                        "border-zinc-900",
                     );
                     this.classList.add(
-                        "border-zinc-100",
-                        "opacity-80",
-                        "grayscale-[0.5]",
+                        "hover:bg-zinc-50",
+                        "border-transparent",
                     );
-                    dot?.classList.replace("opacity-100", "opacity-0");
+
+                    const text = this.querySelector("h3");
+                    if (text)
+                        text.classList.replace("text-white", "text-zinc-900");
+
+                    const svg = this.querySelector("svg");
+                    if (svg) svg.classList.remove("text-white");
                 }
             });
 
