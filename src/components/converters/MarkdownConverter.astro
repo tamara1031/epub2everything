@@ -1,99 +1,47 @@
 ---
-import DropZone from "../ui/DropZone.astro";
+import ConverterTab from "../ui/ConverterTab.astro";
 import OptionCard from "../ui/OptionCard.astro";
 ---
 
-<div class="converter-box space-y-6 reveal" data-mode="markdown">
-    {/* Drop Zone */}
-    <DropZone
-        title="Markdown Converter"
-        subtitle="Convert EPUB to LLM-ready Markdown"
-        color="indigo"
-    />
-
-    {/* Options Panel */}
-    <div class="glass rounded-3xl p-6 border border-zinc-200/50">
-        <h3
-            class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-4 px-1"
-        >
-            Conversion Options
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <OptionCard
-                id="opt-image-mode"
-                label="Extract Images"
-                description="Images will be exported as separate files in a ZIP archive"
-                color="indigo"
-            />
-            <OptionCard
-                id="opt-skip-links"
-                label="Remove Links"
-                description="Simplify the text by removing all hyperlinks"
-                checked={true}
-                color="indigo"
-            />
-        </div>
-    </div>
-
-    {/* File List */}
-    <div
-        id="file-list-container"
-        class="hidden glass rounded-3xl border border-zinc-200/50 overflow-hidden"
+<ConverterTab
+    mode="md"
+    color="indigo"
+    title="Markdown Converter"
+    subtitle="Convert EPUB to LLM-ready Markdown"
+>
+    <svg
+        slot="icon"
+        class="w-8 h-8 text-indigo-600"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
     >
-        <div
-            class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/20"
-        >
-            <div class="flex items-center gap-3">
-                <span
-                    class="bg-zinc-900 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm"
-                    id="file-count">0</span
-                >
-                <h2 class="text-sm font-black text-zinc-800 tracking-tight">
-                    Files to Process
-                </h2>
-            </div>
-            <button
-                id="btn-clear-all"
-                class="text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-rose-500 transition-colors"
-                >Clear All</button
-            >
-        </div>
-        <div id="file-list" class="divide-y divide-zinc-100"></div>
-        <div class="p-4 bg-zinc-50/30 border-t border-zinc-100/50">
-            <button
-                id="btn-process-all"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-black text-sm shadow-indigo-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2"
-            >
-                Start Conversion
-            </button>
-        </div>
-    </div>
-</div>
+        <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v12a2 2 0 01-2 2z"
+        ></path>
+        <path
+            d="M14 3v5h5"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+    </svg>
 
-<script>
-    import { processMarkdown } from "../../lib/application/conversion";
-    import { setupGenericUploader } from "../../lib/infrastructure/ui/orchestrator";
-
-    const container = document.querySelector(
-        '[data-mode="markdown"]',
-    ) as HTMLElement;
-    if (container) {
-        setupGenericUploader(
-            container,
-            "markdown",
-            async (parser, structure, options, updateProgress) => {
-                const result = await processMarkdown(
-                    parser,
-                    structure,
-                    options,
-                    updateProgress,
-                );
-                return {
-                    data: result.data,
-                    tokens: result.tokens,
-                    extension: result.data instanceof Blob ? "zip" : "md",
-                };
-            },
-        );
-    }
-</script>
+    <fragment slot="options">
+        <OptionCard
+            id="opt-image-mode"
+            label="Extract Images"
+            description="Images will be exported as separate files in a ZIP archive"
+            color="indigo"
+        />
+        <OptionCard
+            id="opt-skip-links"
+            label="Remove Links"
+            description="Simplify the text by removing all hyperlinks"
+            checked={true}
+            color="indigo"
+        />
+    </fragment>
+</ConverterTab>

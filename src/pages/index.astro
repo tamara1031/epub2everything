@@ -6,6 +6,7 @@ import DocxConverter from "../components/converters/DocxConverter.astro";
 import PdfConverter from "../components/converters/PdfConverter.astro";
 import GalleryExtractor from "../components/converters/GalleryExtractor.astro";
 import GlobalDropOverlay from "../components/common/GlobalDropOverlay.astro";
+import TabOrchestrator from "../components/common/TabOrchestrator.astro";
 import ToolButton from "../components/common/ToolButton.astro";
 ---
 
@@ -197,21 +198,5 @@ import ToolButton from "../components/common/ToolButton.astro";
 		</div>
 	</main>
 	<GlobalDropOverlay />
+	<TabOrchestrator />
 </Layout>
-
-<script>
-	import {
-		initTabs,
-		initGlobalDragDrop,
-	} from "../lib/infrastructure/ui/orchestrator";
-
-	// Re-initialize logic after ViewTransitions/ClientRouter swap
-	document.addEventListener("astro:page-load", () => {
-		initTabs();
-		initGlobalDragDrop();
-	});
-
-	// Initial load
-	initTabs();
-	initGlobalDragDrop();
-</script>

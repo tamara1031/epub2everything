@@ -1,115 +1,42 @@
 ---
-import DropZone from "../ui/DropZone.astro";
+import ConverterTab from "../ui/ConverterTab.astro";
 import OptionCard from "../ui/OptionCard.astro";
 ---
 
-<div class="converter-box space-y-6 reveal" data-mode="pdf">
-    {/* Drop Zone */}
-    <DropZone
-        title="PDF Document"
-        subtitle="Generate high-quality PDF for printing"
-        color="emerald"
+<ConverterTab
+    mode="pdf"
+    color="emerald"
+    title="PDF Document"
+    subtitle="Generate high-quality PDF for printing"
+>
+    <svg
+        slot="icon"
+        class="w-8 h-8 text-emerald-600"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
     >
-        <svg
-            slot="icon"
-            class="w-8 h-8 text-emerald-600"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-        >
-            <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            ></path>
-        </svg>
-    </DropZone>
+        <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+        ></path>
+    </svg>
 
-    {/* Options Panel */}
-    <div class="glass rounded-3xl p-6 border border-zinc-200/50">
-        <h3
-            class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-4 px-1"
-        >
-            Conversion Options
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <OptionCard
-                id="opt-remove-images"
-                label="Remove Images"
-                description="Reduce file size and simplify layout by excluding all images"
-                color="emerald"
-            />
-            <OptionCard
-                id="opt-skip-links"
-                label="Remove Links"
-                description="Simplify the text by removing all hyperlinks"
-                checked={true}
-                color="emerald"
-            />
-        </div>
-    </div>
-
-    {/* File List */}
-    <div
-        id="file-list-container"
-        class="hidden glass rounded-3xl border border-zinc-200/50 overflow-hidden"
-    >
-        <div
-            class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/20"
-        >
-            <div class="flex items-center gap-3">
-                <span
-                    class="bg-zinc-900 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm"
-                    id="file-count">0</span
-                >
-                <h2 class="text-sm font-black text-zinc-800 tracking-tight">
-                    Files to Process
-                </h2>
-            </div>
-            <button
-                id="btn-clear-all"
-                class="text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-rose-500 transition-colors"
-                >Clear All</button
-            >
-        </div>
-        <div id="file-list" class="divide-y divide-zinc-100"></div>
-        <div class="p-4 bg-zinc-50/30 border-t border-zinc-100/50">
-            <button
-                id="btn-process-all"
-                class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-black text-sm shadow-emerald-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2"
-            >
-                Start Conversion
-            </button>
-        </div>
-    </div>
-</div>
-
-<script>
-    import { processPdf } from "../../lib/application/conversion";
-    import { setupGenericUploader } from "../../lib/infrastructure/ui/orchestrator";
-
-    const container = document.querySelector(
-        '[data-mode="pdf"]',
-    ) as HTMLElement;
-    if (container) {
-        setupGenericUploader(
-            container,
-            "pdf",
-            async (parser, structure, options, updateProgress) => {
-                const result = await processPdf(
-                    parser,
-                    structure,
-                    options,
-                    updateProgress,
-                );
-
-                return {
-                    data: result.data,
-                    tokens: result.tokens,
-                    extension: "html",
-                };
-            },
-        );
-    }
-</script>
+    <fragment slot="options">
+        <OptionCard
+            id="opt-remove-images"
+            label="Remove Images"
+            description="Reduce file size and simplify layout by excluding all images"
+            color="emerald"
+        />
+        <OptionCard
+            id="opt-skip-links"
+            label="Remove Links"
+            description="Simplify the text by removing all hyperlinks"
+            checked={true}
+            color="emerald"
+        />
+    </fragment>
+</ConverterTab>

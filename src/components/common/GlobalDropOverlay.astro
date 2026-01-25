@@ -1,10 +1,6 @@
----
-
----
-
-<div
-    id="global-drop-overlay"
+<epub-drop-overlay
     class="fixed inset-0 z-[100] pointer-events-none opacity-0 transition-all duration-300 flex items-center justify-center bg-indigo-600/10 backdrop-blur-[2px]"
+    id="global-drop-overlay"
 >
     <div
         class="p-8 rounded-[2.5rem] bg-white shadow-2xl border-4 border-dashed border-indigo-400 transform scale-90 transition-transform duration-300 flex flex-col items-center gap-6"
@@ -36,14 +32,67 @@
             </p>
         </div>
     </div>
-</div>
+</epub-drop-overlay>
+
+<script>
+    class EpubDropOverlay extends HTMLElement {
+        private dragCounter = 0;
+
+        connectedCallback() {
+            window.addEventListener("dragenter", this.handleDragEnter);
+            window.addEventListener("dragover", this.handleDragOver);
+            window.addEventListener("dragleave", this.handleDragLeave);
+            window.addEventListener("drop", this.handleDrop);
+        }
+
+        disconnectedCallback() {
+            window.removeEventListener("dragenter", this.handleDragEnter);
+            window.removeEventListener("dragover", this.handleDragOver);
+            window.removeEventListener("dragleave", this.handleDragLeave);
+            window.removeEventListener("drop", this.handleDrop);
+        }
+
+        private handleDragEnter = (e: DragEvent) => {
+            e.preventDefault();
+            this.dragCounter++;
+            if (this.dragCounter === 1) this.classList.add("dragging");
+        };
+
+        private handleDragOver = (e: DragEvent) => {
+            e.preventDefault();
+        };
+
+        private handleDragLeave = (e: DragEvent) => {
+            e.preventDefault();
+            this.dragCounter--;
+            if (this.dragCounter === 0) this.classList.remove("dragging");
+        };
+
+        private handleDrop = (e: DragEvent) => {
+            e.preventDefault();
+            this.dragCounter = 0;
+            this.classList.remove("dragging");
+
+            if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+                const files = Array.from(e.dataTransfer.files);
+                window.dispatchEvent(
+                    new CustomEvent("epub2everything:files-dropped", {
+                        detail: { files },
+                    }),
+                );
+            }
+        };
+    }
+
+    customElements.define("epub-drop-overlay", EpubDropOverlay);
+</script>
 
 <style>
-    #global-drop-overlay.dragging {
+    epub-drop-overlay.dragging {
         opacity: 1;
         pointer-events: auto;
     }
-    #global-drop-overlay.dragging #drop-modal {
+    epub-drop-overlay.dragging #drop-modal {
         transform: scale(1);
     }
 </style>
