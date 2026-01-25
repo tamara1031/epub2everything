@@ -1,6 +1,6 @@
 ---
-import ConverterTab from "../../features/converter/components/ConverterTab.astro";
-import { MarkdownConverter as MarkdownStrategy } from "../../features/converter/strategies/markdown";
+import ConverterTab from "./ConverterTab.astro";
+import { MarkdownConverter as MarkdownStrategy } from "../../lib/strategies/markdown";
 
 const converter = new MarkdownStrategy();
 const convertFunction = converter.convert.bind(converter);

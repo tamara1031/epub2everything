@@ -72,10 +72,7 @@ const c = colorMap[color];
 </tab-button>
 
 <script>
-    import {
-        activeTab,
-        ConversionContext,
-    } from "../../features/converter/stores/store";
+    import { activeTab, ConversionContext } from "../../lib/stores/store";
 
     class TabButton extends HTMLElement {
         private unsubscribe?: () => void;

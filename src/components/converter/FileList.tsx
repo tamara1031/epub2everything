@@ -1,6 +1,6 @@
 import { type FunctionalComponent } from 'preact';
-import { useStore } from '../../../lib/hooks/useStore';
-import { filesStore, type UploaderMode } from '../stores/store';
+import { useStore } from '../../lib/stores/useStore';
+import { filesStore, type UploaderMode } from '../../lib/stores/store';
 import { FileRow } from './FileRow';
 
 interface Props {

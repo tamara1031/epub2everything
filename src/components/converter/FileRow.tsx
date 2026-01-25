@@ -1,5 +1,5 @@
 import { type FunctionalComponent } from 'preact';
-import { ConversionContext, type FileItem, type UploaderMode, filesStore } from '../stores/store';
+import { ConversionContext, type FileItem, type UploaderMode, filesStore } from '../../lib/stores/store';
 import JSZip from 'jszip';
 
 interface Props {

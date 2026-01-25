@@ -1,11 +1,11 @@
 import { asBlob } from 'html-docx-js-typescript';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import type { EpubStructure, ConversionOptions } from '../lib/models';
-import type { EpubParser } from '../lib/parser';
-import { estimateTokens } from '../lib/utils';
-import { DocxDocument, type DocxChapter } from '../../../components/templates/DocxDocument';
-import type { EpubConverter, ConversionResult } from '../lib/models';
+import type { EpubStructure, ConversionOptions } from '../epub/models';
+import type { EpubParser } from '../epub/parser';
+import { estimateTokens } from '../epub/utils';
+import { DocxDocument, type DocxChapter } from '../../components/templates/DocxDocument';
+import type { EpubConverter, ConversionResult } from '../epub/models';
 import { inlineImages, sanitizeHtml } from './utils';
 
 export class DocxConverter implements EpubConverter {

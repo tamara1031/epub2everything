@@ -1,12 +1,12 @@
 import { type FunctionalComponent, type ComponentChildren } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
-import { ConversionContext, filesStore, isProcessing, activeTab, type UploaderMode, type FileItem } from '../stores/store';
+import { ConversionContext, filesStore, isProcessing, activeTab, type UploaderMode, type FileItem } from '../../lib/stores/store';
 import { DropZone } from './DropZone';
 import { OptionCard } from './OptionCard';
 import { FileList } from './FileList';
-import type { ConversionOptions, EpubStructure, ConversionResult } from '../lib/models';
-import { EpubParser } from '../lib/parser';
-import { useStore } from '../../../lib/hooks/useStore';
+import type { ConversionOptions, EpubStructure, ConversionResult } from '../../lib/epub/models';
+import { EpubParser } from '../../lib/epub/parser';
+import { useStore } from '../../lib/stores/useStore';
 
 export interface OptionConfig {
     id: string;
