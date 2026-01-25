@@ -114,8 +114,54 @@ export class EpubParser {
 
     resolveRelativePath(href: string): string {
         if (!this.structure) throw new Error('EPUB not loaded');
-        return this.structure.basePath
-            ? `${this.structure.basePath}/${href}`
-            : href;
+        // This method assumes href is relative to the OPF file location (basePath)
+        return this.resolvePath(this.structure.opfPath, href);
+    }
+
+    private resolvePath(base: string, relative: string): string {
+        const stack = base.split('/');
+        // Remove the filename from base to get directory
+        stack.pop();
+
+        const parts = relative.split('/');
+        for (const part of parts) {
+            if (part === '.') continue;
+            if (part === '..') {
+                if (stack.length > 0) stack.pop();
+            } else {
+                stack.push(part);
+            }
+        }
+        return stack.join('/');
+    }
+
+    /**
+     * Helper to resolve an image path relative to a specific chapter file
+     */
+    resolveChapterResourcePath(chapterHref: string, resourceUrl: string): string {
+        if (!this.structure) throw new Error('EPUB not loaded');
+
+        const opfDir = this.structure.basePath;
+        const fullChapterPath = opfDir ? `${opfDir}/${chapterHref}` : chapterHref;
+
+        return this.resolvePath(fullChapterPath, resourceUrl);
+    }
+
+    async getResource(href: string): Promise<string | null> {
+        if (!this.structure) throw new Error('EPUB not loaded');
+
+        const fullPath = this.resolveRelativePath(href);
+        const base64 = await this.zip.file(fullPath)?.async('base64');
+
+        if (!base64) return null;
+
+        // simple mime type guessing
+        const ext = fullPath.split('.').pop()?.toLowerCase();
+        const mimeType = ext === 'png' ? 'image/png' :
+            ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
+                ext === 'gif' ? 'image/gif' :
+                    ext === 'svg' ? 'image/svg+xml' : 'application/octet-stream';
+
+        return `data:${mimeType};base64,${base64}`;
     }
 }
