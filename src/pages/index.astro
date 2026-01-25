@@ -9,9 +9,11 @@ import GitHubButton from "../components/GitHubButton.astro";
 		class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 selection:bg-indigo-100 selection:text-indigo-900 flex flex-col justify-center"
 	>
 		<div class="max-w-3xl mx-auto w-full">
-			{/* Header / Actions - Sticky/Fixed */}
+			{
+				/* Header / Actions - Flex on mobile (avoids overlap), Sticky/Fixed on desktop */
+			}
 			<div
-				class="absolute top-4 right-4 sm:fixed sm:top-6 sm:right-6 z-50"
+				class="flex justify-end mb-4 sm:fixed sm:top-6 sm:right-6 sm:mb-0 z-50"
 			>
 				<GitHubButton />
 			</div>
