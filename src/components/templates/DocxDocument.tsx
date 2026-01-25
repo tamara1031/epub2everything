@@ -1,4 +1,4 @@
-import React from 'react';
+import { h, Fragment } from 'preact';
 
 export interface DocxChapter {
     id: string;
@@ -11,7 +11,7 @@ export interface DocxDocumentProps {
     chapters: DocxChapter[];
 }
 
-export const DocxDocument: React.FC<DocxDocumentProps> = ({ title, author, chapters }) => {
+export const DocxDocument = ({ title, author, chapters }: DocxDocumentProps) => {
     return (
         <html>
             <head>
@@ -23,10 +23,10 @@ export const DocxDocument: React.FC<DocxDocumentProps> = ({ title, author, chapt
                 <hr />
 
                 {chapters.map((chapter, index) => (
-                    <React.Fragment key={index}>
+                    <Fragment key={index}>
                         <div dangerouslySetInnerHTML={{ __html: chapter.content }} />
                         <br style={{ pageBreakAfter: 'always' }} />
-                    </React.Fragment>
+                    </Fragment>
                 ))}
             </body>
         </html>

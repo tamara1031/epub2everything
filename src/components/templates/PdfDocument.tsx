@@ -1,4 +1,4 @@
-import React from 'react';
+import { h, Fragment } from 'preact';
 
 export interface PdfChapter {
     id: string;
@@ -12,7 +12,7 @@ export interface PdfDocumentProps {
     chapters: PdfChapter[];
 }
 
-export const PdfDocument: React.FC<PdfDocumentProps> = ({ title, author, chapters }) => {
+export const PdfDocument = ({ title, author, chapters }: PdfDocumentProps) => {
     return (
         <html>
             <head>
@@ -36,10 +36,10 @@ export const PdfDocument: React.FC<PdfDocumentProps> = ({ title, author, chapter
                 <hr />
 
                 {chapters.map((chapter, index) => (
-                    <React.Fragment key={index}>
+                    <Fragment key={index}>
                         <div className="chapter" dangerouslySetInnerHTML={{ __html: chapter.content }} />
                         <div className="page-break" />
-                    </React.Fragment>
+                    </Fragment>
                 ))}
             </body>
         </html>

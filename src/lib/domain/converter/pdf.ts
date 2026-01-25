@@ -1,5 +1,5 @@
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { h } from 'preact';
+import { render } from 'preact-render-to-string';
 import DOMPurify from 'dompurify';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
 import { EpubParser } from '../epub/parser';
@@ -61,13 +61,13 @@ export class PdfConverterService {
         }
 
         updateProgress(95, 'Rendering PDF Layout...');
-        const element = React.createElement(PdfDocument, {
+        const element = h(PdfDocument, {
             title: structure.metadata.title || 'Untitled',
             author: structure.metadata.creator,
             chapters: chapters
         });
 
-        const fullHtml = renderToStaticMarkup(element);
+        const fullHtml = render(element);
         const textOnly = fullHtml.replace(/<[^>]*>/g, '');
 
         return { data: fullHtml, tokens: estimateTokens(textOnly) };

@@ -1,7 +1,7 @@
 import { asBlob } from 'html-docx-js-typescript';
 import DOMPurify from 'dompurify';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { h } from 'preact';
+import { render } from 'preact-render-to-string';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
 import { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
@@ -70,13 +70,13 @@ export class DocxConverterService {
 
     updateProgress(95, 'Generating DOCX...');
 
-    const element = React.createElement(DocxDocument, {
+    const element = h(DocxDocument, {
       title: structure.metadata.title || 'Untitled',
       author: structure.metadata.creator,
       chapters: chapters
     });
 
-    const fullHtml = renderToStaticMarkup(element);
+    const fullHtml = render(element);
     const blob = await asBlob(fullHtml) as Blob;
     const textOnly = fullHtml.replace(/<[^>]*>/g, ' ');
 
