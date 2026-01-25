@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
 import { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
-import { DocxDocument, type DocxChapter } from '../templates/DocxDocument';
+import { DocxDocument, type DocxChapter } from '../../../components/templates/DocxDocument';
 
 export class DocxConverterService {
   async convert(

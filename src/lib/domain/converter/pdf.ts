@@ -4,7 +4,7 @@ import DOMPurify from 'dompurify';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
 import { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
-import { PdfDocument, type PdfChapter } from '../templates/PdfDocument';
+import { PdfDocument, type PdfChapter } from '../../../components/templates/PdfDocument';
 
 export class PdfConverterService {
     async convert(
