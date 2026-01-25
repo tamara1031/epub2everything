@@ -79,6 +79,7 @@ const { mode, color, title, subtitle } = Astro.props;
         isProcessing,
         type UploaderMode,
     } from "../../lib/application/ConversionContext";
+    import { ConversionService } from "../../lib/application/ConversionService";
 
     class EpubConverterUI extends HTMLElement {
         private mode!: UploaderMode;
@@ -157,7 +158,7 @@ const { mode, color, title, subtitle } = Astro.props;
             );
             btnProcessAll?.addEventListener("click", () => {
                 const options = this.getOptions();
-                ConversionContext.runConversion(this.mode, options);
+                ConversionService.runConversion(this.mode, options);
             });
         }
 
