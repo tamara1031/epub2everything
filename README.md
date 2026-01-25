@@ -2,7 +2,7 @@
 
 A privacy-focused, client-side tool to convert **EPUB** books into **LLM-ready context chunks** (Markdown or DOCX). Everything happens in your browser—no file uploads to external servers.
 
-![License](https://img.shields.io/github/license/tamara1031/epub2everything?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)
 ![GitHub Stars](https://img.shields.io/github/stars/tamara1031/epub2everything?style=flat-square)
 
 ## Features
