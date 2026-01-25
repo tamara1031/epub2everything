@@ -15,7 +15,7 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode }) => {
     const isProcessing = item.status === 'converting' || item.status === 'parsing';
 
     const handleRemove = () => {
-        ConversionContext.removeFile(mode, item.id);
+        ConversionContext.removeFile(item.id);
     };
 
     const handleAction = async () => {

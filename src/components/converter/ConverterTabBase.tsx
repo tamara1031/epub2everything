@@ -45,8 +45,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
     isGalleryMode = false
 }) => {
     const processing = useStore(isProcessing);
-    const filesMap = useStore(filesStore);
-    const files = filesMap[mode] || [];
+    const files = useStore(filesStore);
 
     // Initialize options state
     const [optionValues, setOptionValues] = useState<Record<string, boolean>>(() => {
@@ -61,7 +60,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
         const handleGlobalDrop = (e: any) => {
             const currentActive = activeTab.get();
             if (currentActive === mode && e.detail && e.detail.files) {
-                ConversionContext.addFiles(mode, e.detail.files);
+                ConversionContext.addFiles(e.detail.files);
             }
         };
 
@@ -70,11 +69,11 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
     }, [mode]);
 
     const handleFilesDropped = (newFiles: File[]) => {
-        ConversionContext.addFiles(mode, newFiles);
+        ConversionContext.addFiles(newFiles);
     };
 
     const handleClear = () => {
-        ConversionContext.clearFiles(mode);
+        ConversionContext.clearFiles();
     };
 
     const handleProcess = async () => {
@@ -88,14 +87,14 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
             ...optionValues
         };
 
-        const currentFiles = filesStore.get()[mode];
+        const currentFiles = filesStore.get();
 
         for (const item of currentFiles) {
             if (item.status === 'complete') continue;
 
             const update = (updates: Partial<FileItem>) => {
-                const current = filesStore.get()[mode];
-                filesStore.setKey(mode, current.map(f => f.id === item.id ? { ...f, ...updates } : f));
+                const current = filesStore.get();
+                filesStore.set(current.map(f => f.id === item.id ? { ...f, ...updates } : f));
             };
 
             try {
@@ -144,7 +143,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
         isProcessing.set(false);
     };
 
-    const isComplete = files.length > 0 && files.every(f => f.status === 'complete');
+    const isComplete = files.length > 0 && files.every((f: FileItem) => f.status === 'complete');
 
     return (
         <div className="block space-y-4 sm:space-y-6 converter-box">

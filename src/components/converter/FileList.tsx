@@ -9,9 +9,7 @@ interface Props {
 }
 
 export const FileList: FunctionalComponent<Props> = ({ mode, color }) => {
-    // Subscribe to the entire map store
-    const filesMap = useStore(filesStore);
-    const files = filesMap[mode] || [];
+    const files = useStore(filesStore);
 
     return (
         <div className="divide-y divide-zinc-100 block">
