@@ -1,0 +1,76 @@
+---
+interface Props {
+    id: string;
+    title: string;
+    description: string;
+    color: "indigo" | "blue" | "emerald" | "amber";
+    isActive?: boolean;
+}
+
+const { id, title, description, color, isActive = false } = Astro.props;
+
+const colorMap = {
+    indigo: {
+        bg: "bg-indigo-50",
+        text: "text-indigo-600",
+        border: "border-indigo-600",
+        shadow: "shadow-indigo-100",
+        ring: "ring-indigo-50",
+        dot: "bg-indigo-600",
+    },
+    blue: {
+        bg: "bg-blue-50",
+        text: "text-blue-600",
+        border: "border-blue-600",
+        shadow: "shadow-blue-100",
+        ring: "ring-blue-50",
+        dot: "bg-blue-600",
+    },
+    emerald: {
+        bg: "bg-emerald-50",
+        text: "text-emerald-600",
+        border: "border-emerald-600",
+        shadow: "shadow-emerald-100",
+        ring: "ring-emerald-50",
+        dot: "bg-emerald-600",
+    },
+    amber: {
+        bg: "bg-amber-50",
+        text: "text-amber-600",
+        border: "border-amber-600",
+        shadow: "shadow-amber-100",
+        ring: "ring-amber-50",
+        dot: "bg-amber-600",
+    },
+};
+
+const c = colorMap[color];
+const activeClasses = isActive
+    ? `${c.border} ${c.shadow} -translate-y-0.5`
+    : "border-zinc-100 opacity-80 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 hover:border-zinc-200 hover:-translate-y-0.5";
+---
+
+<button
+    data-tab={id}
+    data-color={color}
+    class=`tab-btn group relative flex flex-row items-center gap-3 p-3 lg:p-4 rounded-2xl bg-white border-2 transition-all duration-300 ${activeClasses}`
+>
+    <div
+        class=`flex-shrink-0 w-10 h-10 rounded-xl ${c.bg} ${c.text} flex items-center justify-center group-hover:scale-110 transition-transform`
+    >
+        <slot />
+    </div>
+    <div class="flex-1 text-left min-w-0">
+        <h3 class="font-bold text-zinc-900 text-sm leading-tight truncate">
+            {title}
+        </h3>
+        <p class="text-zinc-400 text-[10px] leading-tight truncate">
+            {description}
+        </p>
+    </div>
+    <div
+        class=`flex-shrink-0 active-dot transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-0'}`
+    >
+        <div class=`w-1.5 h-1.5 rounded-full ${c.dot} ring-4 ${c.ring}`></div>
+    </div>
+</button>
