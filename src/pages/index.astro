@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import FileUploader from "../components/FileUploader";
-import GitHubButton from "../components/GitHubButton";
+import FileUploader from "../components/FileUploader.astro";
+import GitHubButton from "../components/GitHubButton.astro";
 ---
 
 <Layout>
@@ -13,7 +13,7 @@ import GitHubButton from "../components/GitHubButton";
 			<div
 				class="absolute top-4 right-4 sm:fixed sm:top-6 sm:right-6 z-50"
 			>
-				<GitHubButton client:load />
+				<GitHubButton />
 			</div>
 
 			{/* Hero Section */}
@@ -41,7 +41,7 @@ import GitHubButton from "../components/GitHubButton";
 			</div>
 
 			{/* Main Application */}
-			<FileUploader client:load />
+			<FileUploader />
 
 			{/* Footer */}
 			<footer
