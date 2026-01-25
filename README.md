@@ -1,78 +1,81 @@
-# epub2everything
+# epub2everything Suite
 
-A privacy-focused, client-side tool to convert **EPUB** books into **LLM-ready context chunks** (Markdown or DOCX). Everything happens in your browser—no file uploads to external servers.
+A privacy-focused, client-side toolkit to convert **EPUB** books into your target format. Everything happens in your browser—no file uploads, no cloud processing, 100% privacy.
 
 ![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)
 ![GitHub Stars](https://img.shields.io/github/stars/tamara1031/epub2everything?style=flat-square)
 
-## Features
+## 🛠 Features
 
--   **100% Client-Side**: Files are processed locally in your browser using JavaScript. No data ever leaves your device.
--   **Multi-File Upload**: Drag and drop multiple EPUBs at once.
--   **LLM-Ready Output**: optimised for feeding into Large Language Models (LLMs) like Claude, ChatGPT, or Gemini.
--   **Image & Link Stripping**: Options to remove images and links to save tokens and reduce noise.
--   **Token Estimation**: Real-time estimate of token count for generated content.
--   **Export Formats**: Support for **Markdown** (.md) and **Microsoft Word** (.docx).
--   **Modern UI**: Beautiful, "Neo-Minimalism" inspired interface.
+-   **4-in-1 Toolkit**: Specialized tools for different needs:
+    -   **Markdown**: Optimized for Large Language Models (LLMs) with image extraction and link stripping.
+    -   **Word (DOCX)**: High-fidelity editable documents for professional editing.
+    -   **PDF**: Clean print-ready layout for reading and archiving.
+    -   **Gallery**: Visual extractor that lets you preview and download images individually or as a ZIP.
+-   **100% Client-Side**: No data leaves your device. Perfect for sensitive or private libraries.
+-   **Global Drag & Drop**: Drop files anywhere on the screen to start processing immediately.
+-   **Token Estimation**: Real-time token count estimation for LLM contexts.
+-   **PWA Support**: Installable on desktop and mobile for an app-like experience.
 
-## Quick Start
+## 🏗 Project Structure (DDD)
 
-### 🐳 Using Docker (Recommended)
+The project follows **Domain-Driven Design (DDD)** principles to separate concerns and ensure maintainability:
 
-You can run `epub2everything` locally using Docker, which ensures a consistent environment.
+```text
+src/
+├── components/          # Astro UI Components
+│   ├── common/          # Shared UI (ToolButton, GitHubButton, etc.)
+│   └── converters/      # Specialist tool wrapper components
+├── lib/
+│   ├── domain/          # Core Business Logic
+│   │   ├── epub/        # EPUB Parser & Domain Models
+│   │   └── converter/   # Mapping & Conversion Services (Pure Logic)
+│   ├── application/     # Application Services (Facades)
+│   └── infrastructure/  # External integrations & UI Orchestration
+└── pages/               # Entry points (Astro)
+```
 
-1.  Clone the repository:
+## 🚀 Quick Start
+
+### 💻 Local Development
+
+1.  **Clone the repository**:
     ```bash
     git clone https://github.com/tamara1031/epub2everything.git
     cd epub2everything
     ```
 
-2.  Start the container:
-    ```bash
-    docker-compose up -d
-    ```
-
-3.  Open your browser and visit:
-    http://localhost:8080
-
-### 💻 Local Development
-
-If you prefer to run it without Docker or want to contribute:
-
-1.  **Install Dependencies**:
+2.  **Install Dependencies**:
     ```bash
     npm install
     ```
 
-2.  **Start Development Server**:
+3.  **Start Development Server**:
     ```bash
     npm run dev
     ```
     Visit `http://localhost:4321`.
 
-3.  **Build for Production**:
+### 🐳 Using Docker
+
+1.  Run the container:
     ```bash
-    npm run build
+    docker-compose up -d
     ```
 
-## Tech Stack
+2.  Visit `http://localhost:8080`.
 
--   **Framework**: [Astro](https://astro.build/) (v5)
--   **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4)
--   **Logic**: Vanilla TypeScript (No React dependency!)
--   **EPUB Parsing**: [JSZip](https://stuk.github.io/jszip/) + DOMParser
--   **Conversion**: [Turndown](https://github.com/mixmark-io/turndown) (HTML to MD), [html-docx-js](https://github.com/evidenceprime/html-docx-js)
+## 🧰 Tech Stack
 
-## Legal Disclaimer
+-   **Frontend**: [Astro](https://astro.build/) (v5) + [Tailwind CSS](https://tailwindcss.com/) (v4)
+-   **Architecture**: Domain-Driven Design (DDD)
+-   **Processing**: Vanilla TypeScript (Client-side logic)
+-   **Key Libraries**: [JSZip](https://stuk.github.io/jszip/), [Turndown](https://github.com/mixmark-io/turndown), [html-docx-js-typescript](https://github.com/tamara1031/epub2everything)
 
-This tool does **NOT** provide any functionality to bypass or remove Digital Rights Management (DRM) protection from eBooks. It is intended strictly for converting DRM-free EPUB files (e.g., self-authored content, public domain works, or DRM-free purchases).
+## ⚖️ Legal Disclaimer
 
-**Important:**
-- Do not use this tool for files that are protected by DRM (e.g., most books from Kindle, Kobo, etc.).
-- Using this tool for copyright infringement is strictly prohibited.
-- Please ensure you comply with all applicable laws regarding the use of this tool.
-- The author of this tool is not responsible for any legal consequences arising from the misuse of this tool.
+This tool does **NOT** provide any functionality to bypass or remove Digital Rights Management (DRM) protection. It is intended strictly for converting DRM-free EPUB files. Please ensure you possess the legal right to process any files you use with this tool.
 
-## License
+## 📄 License
 
 MIT License. See [LICENSE](LICENSE) for details.
