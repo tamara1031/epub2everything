@@ -44,6 +44,14 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
     converter,
     isGalleryMode = false
 }) => {
+    const colorClasses: Record<string, string> = {
+        indigo: 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200',
+        blue: 'bg-blue-600 hover:bg-blue-700 shadow-blue-200',
+        emerald: 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200',
+        amber: 'bg-amber-600 hover:bg-amber-700 shadow-amber-200',
+    };
+    const buttonColors = colorClasses[color] || colorClasses.indigo;
+
     const processing = useStore(isProcessing);
     const filesMap = useStore(filesStore);
     const files = filesMap[mode] || [];
@@ -203,7 +211,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
                         <button
                             onClick={handleProcess}
                             disabled={processing || isComplete}
-                            className={`w-full bg-${color}-600 hover:bg-${color}-700 text-white py-3 rounded-xl font-black text-sm shadow-${color}-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+                            className={`w-full ${buttonColors} text-white py-3 rounded-xl font-black text-sm shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
                         >
                             {processing
                                 ? "Processing..."

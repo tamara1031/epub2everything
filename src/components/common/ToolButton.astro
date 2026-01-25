@@ -57,10 +57,14 @@ const c = colorMap[color];
         <slot />
     </div>
     <div class="flex-1 text-left min-w-0">
-        <h3 class="font-bold text-zinc-900 text-sm leading-tight truncate">
+        <h3
+            class="font-bold text-zinc-900 text-xs sm:text-sm leading-tight truncate"
+        >
             {title}
         </h3>
-        <p class="text-zinc-400 text-[10px] leading-tight truncate">
+        <p
+            class="text-zinc-400 text-[9px] sm:text-[10px] leading-tight truncate"
+        >
             {description}
         </p>
     </div>
@@ -85,11 +89,17 @@ const c = colorMap[color];
                 const isActive = mode === id;
                 const dot = this.querySelector(".active-dot");
 
+                // Get static values from colorMap
+                const selectedColor =
+                    colorMap[color as keyof typeof colorMap] || colorMap.indigo;
+                const borderClass = selectedColor.border;
+                const shadowClass = selectedColor.shadow;
+
                 if (isActive) {
                     this.classList.add(
-                        `border-${color}-600`,
+                        borderClass,
                         "shadow-xl",
-                        `shadow-${color}-100`,
+                        shadowClass,
                         "-translate-y-0.5",
                     );
                     this.classList.remove(
@@ -100,10 +110,10 @@ const c = colorMap[color];
                     dot?.classList.replace("opacity-0", "opacity-100");
                 } else {
                     this.classList.remove(
-                        `border-${color}-600`,
-                        `shadow-xl`,
-                        `shadow-${color}-100`,
-                        `-translate-y-0.5`,
+                        borderClass,
+                        "shadow-xl",
+                        shadowClass,
+                        "-translate-y-0.5",
                     );
                     this.classList.add(
                         "border-zinc-100",

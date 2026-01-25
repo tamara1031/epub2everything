@@ -38,6 +38,18 @@
         @apply backdrop-blur-xl bg-zinc-900/70 border border-white/10 shadow-xl;
     }
 
+    /* Animations */
+    .converter-box {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .converter-box.reveal {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
     .text-gradient {
         @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-blue-600;
     }

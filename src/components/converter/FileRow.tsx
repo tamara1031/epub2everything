@@ -10,6 +10,14 @@ interface Props {
 }
 
 export const FileRow: FunctionalComponent<Props> = ({ item, mode, color }) => {
+    const progressColors: Record<string, string> = {
+        indigo: 'bg-indigo-500',
+        blue: 'bg-blue-500',
+        emerald: 'bg-emerald-500',
+        amber: 'bg-amber-500',
+    };
+    const progressColor = progressColors[color] || progressColors.indigo;
+
     const isComplete = item.status === 'complete';
     const isError = item.status === 'error';
     const isProcessing = item.status === 'converting' || item.status === 'parsing';
@@ -90,7 +98,7 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode, color }) => {
                         {isProcessing && (
                             <div className="w-full h-1 bg-zinc-100 rounded-full overflow-hidden">
                                 <div
-                                    className={`h-full bg-${color}-500 transition-all duration-300`}
+                                    className={`h-full ${progressColor} transition-all duration-300`}
                                     style={{ width: `${item.progress}%` }}
                                 />
                             </div>
