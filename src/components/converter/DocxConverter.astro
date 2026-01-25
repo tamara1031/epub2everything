@@ -1,5 +1,5 @@
 ---
-import ConverterTab from "./ConverterTab.astro";
+import { ConverterTab } from "./ConverterTab";
 
 const options = [
     {
@@ -17,6 +17,7 @@ const options = [
 ---
 
 <ConverterTab
+    client:load
     mode="docx"
     color="blue"
     title="Word Document (DOCX)"
@@ -24,7 +25,6 @@ const options = [
     options={options}
 >
     <svg
-        slot="icon"
         class="w-8 h-8 text-blue-600"
         fill="none"
         stroke="currentColor"
