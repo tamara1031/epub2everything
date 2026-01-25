@@ -52,7 +52,7 @@ export const DropZone: FunctionalComponent<Props> = ({
 
     return (
         <label
-            className={`border-2 border-dashed rounded-3xl p-10 text-center transition-all duration-300 cursor-pointer relative group border-zinc-200 block ${c[0]} ${c[1]} ${c[2]}`}
+            className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center transition-all duration-300 cursor-pointer relative group border-zinc-200 block ${c[0]} ${c[1]} ${c[2]}`}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
         >
@@ -63,12 +63,12 @@ export const DropZone: FunctionalComponent<Props> = ({
                 className="hidden"
                 onChange={handleChange}
             />
-            <div className="space-y-4 pointer-events-none">
-                <div className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center transition-all ${c[4]} group-hover:bg-opacity-100 group-hover:rotate-3 shadow-sm`}>
+            <div className="space-y-3 pointer-events-none">
+                <div className={`w-12 h-12 mx-auto rounded-xl flex items-center justify-center transition-all ${c[4]} group-hover:bg-opacity-100 group-hover:rotate-3 shadow-sm`}>
                     {children}
                 </div>
                 <div>
-                    <p className="text-xl font-black text-zinc-900 tracking-tight">
+                    <p className="text-lg font-black text-zinc-900 tracking-tight">
                         {title}
                     </p>
                     <p className="text-sm text-zinc-400 mt-1 font-medium">

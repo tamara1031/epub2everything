@@ -147,7 +147,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
     const isComplete = files.length > 0 && files.every(f => f.status === 'complete');
 
     return (
-        <div className="block space-y-6 converter-box">
+        <div className="block space-y-4 converter-box">
             <DropZone
                 title={title}
                 subtitle={subtitle}
@@ -158,11 +158,11 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
             </DropZone>
 
             {options.length > 0 && (
-                <div className="glass rounded-3xl p-6 border border-zinc-200/50">
-                    <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-4 px-1">
+                <div className="glass rounded-2xl p-4 border border-zinc-200/50">
+                    <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3 px-1">
                         Options
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {options.map(opt => (
                             <OptionCard
                                 key={opt.id}
@@ -179,8 +179,8 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
             )}
 
             {files.length > 0 && (
-                <div className="glass rounded-3xl border border-zinc-200/50 overflow-hidden">
-                    <div className="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/20">
+                <div className="glass rounded-2xl border border-zinc-200/50 overflow-hidden">
+                    <div className="px-4 py-3 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/20">
                         <div className="flex items-center gap-3">
                             <span className="bg-zinc-900 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm">
                                 {files.length}
@@ -199,11 +199,11 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
 
                     <FileList mode={mode} color={color} />
 
-                    <div className="p-4 bg-zinc-50/30 border-t border-zinc-100/50">
+                    <div className="p-3 bg-zinc-50/30 border-t border-zinc-100/50">
                         <button
                             onClick={handleProcess}
                             disabled={processing || isComplete}
-                            className={`w-full bg-${color}-600 hover:bg-${color}-700 text-white py-4 rounded-2xl font-black text-sm shadow-${color}-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+                            className={`w-full bg-${color}-600 hover:bg-${color}-700 text-white py-3 rounded-xl font-black text-sm shadow-${color}-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
                         >
                             {processing
                                 ? "Processing..."

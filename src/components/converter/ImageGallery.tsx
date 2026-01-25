@@ -29,7 +29,7 @@ export const ImageGallery: FunctionalComponent<Props> = ({ images, color = 'ambe
     return (
         <>
             {/* Image Grid */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 p-4 bg-zinc-50/50">
+            <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-1.5 p-3 bg-zinc-50/50">
                 {images.map((img, idx) => (
                     <div
                         key={idx}

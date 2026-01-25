@@ -62,8 +62,8 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode, color }) => {
     };
 
     return (
-        <div className="p-4 flex flex-col gap-4 transition-all hover:bg-zinc-50/50">
-            <div className="flex items-center gap-4">
+        <div className="p-3 flex flex-col gap-3 transition-all hover:bg-zinc-50/50">
+            <div className="flex items-center gap-3">
                 {/* Icon */}
                 <div className="flex-shrink-0">
                     {item.cover ? (
