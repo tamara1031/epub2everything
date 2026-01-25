@@ -1,6 +1,20 @@
 ---
 import ConverterTab from "../ui/ConverterTab.astro";
-import OptionCard from "../ui/OptionCard.astro";
+
+const options = [
+    {
+        id: "removeImages",
+        label: "Remove Images",
+        description:
+            "Reduce file size and simplify layout by excluding all images",
+    },
+    {
+        id: "skipLinks",
+        label: "Remove Links",
+        description: "Simplify the text by removing all hyperlinks",
+        defaultValue: true,
+    },
+];
 ---
 
 <ConverterTab
@@ -8,6 +22,7 @@ import OptionCard from "../ui/OptionCard.astro";
     color="emerald"
     title="PDF Document"
     subtitle="Generate high-quality PDF for printing"
+    options={options}
 >
     <svg
         slot="icon"
@@ -23,20 +38,4 @@ import OptionCard from "../ui/OptionCard.astro";
             d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
         ></path>
     </svg>
-
-    <fragment slot="options">
-        <OptionCard
-            id="opt-remove-images"
-            label="Remove Images"
-            description="Reduce file size and simplify layout by excluding all images"
-            color="emerald"
-        />
-        <OptionCard
-            id="opt-skip-links"
-            label="Remove Links"
-            description="Simplify the text by removing all hyperlinks"
-            checked={true}
-            color="emerald"
-        />
-    </fragment>
 </ConverterTab>

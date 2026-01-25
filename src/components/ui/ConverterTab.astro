@@ -1,231 +1,28 @@
 ---
-import DropZone from "./DropZone.astro";
-import FileList from "./FileList.astro";
+import {
+    ConverterTab as ConverterTabUI,
+    type OptionConfig,
+} from "./ConverterTab";
 
 interface Props {
     mode: "md" | "docx" | "pdf" | "gallery";
     color: string;
     title: string;
     subtitle: string;
+    options?: OptionConfig[];
 }
 
-const { mode, color, title, subtitle } = Astro.props;
+const { mode, color, title, subtitle, options } = Astro.props;
 ---
 
-<epub-converter
-    data-mode={mode}
-    data-color={color}
-    class="block space-y-6 reveal converter-box"
+<ConverterTabUI
+    client:load
+    mode={mode}
+    color={color}
+    title={title}
+    subtitle={subtitle}
+    options={options}
 >
-    {/* Drop Zone */}
-    <DropZone title={title} subtitle={subtitle} color={color}>
-        <slot name="icon" slot="icon" />
-    </DropZone>
-
-    {/* Options Panel */}
-    <div class="glass rounded-3xl p-6 border border-zinc-200/50">
-        <h3
-            class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-4 px-1"
-        >
-            <slot name="options-title">Options</slot>
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <slot name="options" />
-        </div>
-    </div>
-
-    {/* File List Section */}
-    <div
-        id="file-list-container"
-        class="hidden glass rounded-3xl border border-zinc-200/50 overflow-hidden"
-    >
-        <div
-            class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/20"
-        >
-            <div class="flex items-center gap-3">
-                <span
-                    class="bg-zinc-900 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm"
-                    id="file-count">0</span
-                >
-                <h2 class="text-sm font-black text-zinc-800 tracking-tight">
-                    Files to Process
-                </h2>
-            </div>
-            <button
-                id="btn-clear-all"
-                class="text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-rose-500 transition-colors"
-            >
-                Clear All
-            </button>
-        </div>
-
-        <FileList mode={mode} color={color} />
-
-        <div class="p-4 bg-zinc-50/30 border-t border-zinc-100/50">
-            <button
-                id="btn-process-all"
-                class={`w-full bg-${color}-600 hover:bg-${color}-700 text-white py-4 rounded-2xl font-black text-sm shadow-${color}-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2`}
-            >
-                Start Conversion
-            </button>
-        </div>
-    </div>
-</epub-converter>
-
-<script>
-    import {
-        ConversionContext,
-        filesStore,
-        isProcessing,
-        type UploaderMode,
-    } from "../../lib/application/ConversionContext";
-    import { ConversionService } from "../../lib/application/ConversionService";
-
-    class EpubConverterUI extends HTMLElement {
-        private mode!: UploaderMode;
-        private unsubscribe?: () => void;
-
-        connectedCallback() {
-            this.mode = this.getAttribute("data-mode") as UploaderMode;
-            this.setupListeners();
-
-            this.unsubscribe = filesStore.subscribe((filesMap) => {
-                const files = filesMap[this.mode];
-                this.updateContainerState(files, isProcessing.get());
-            });
-
-            isProcessing.subscribe((processing) => {
-                this.updateContainerState(
-                    filesStore.get()[this.mode],
-                    processing,
-                );
-            });
-        }
-
-        private setupListeners() {
-            const dropZone = this.querySelector("#drop-zone") as HTMLElement;
-            const fileInput = this.querySelector(
-                "#file-input",
-            ) as HTMLInputElement;
-            const btnClearAll = this.querySelector("#btn-clear-all");
-            const btnProcessAll = this.querySelector("#btn-process-all");
-
-            dropZone?.addEventListener("click", () => fileInput.click());
-            fileInput?.addEventListener("change", () => {
-                if (fileInput.files)
-                    ConversionContext.addFiles(
-                        this.mode,
-                        Array.from(fileInput.files),
-                    );
-                fileInput.value = "";
-            });
-
-            // Local Drop
-            dropZone?.addEventListener("dragover", (e) => {
-                e.preventDefault();
-                dropZone.classList.add("border-indigo-400", "bg-indigo-50/50");
-            });
-
-            dropZone?.addEventListener("dragleave", () => {
-                dropZone.classList.remove(
-                    "border-indigo-400",
-                    "bg-indigo-50/50",
-                );
-            });
-
-            dropZone?.addEventListener("drop", (e) => {
-                e.preventDefault();
-                dropZone.classList.remove(
-                    "border-indigo-400",
-                    "bg-indigo-50/50",
-                );
-                if (e.dataTransfer?.files) {
-                    ConversionContext.addFiles(
-                        this.mode,
-                        Array.from(e.dataTransfer.files),
-                    );
-                }
-            });
-
-            // Global Drop Overlay Listener
-            window.addEventListener(
-                "epub2everything:files-dropped",
-                this.handleGlobalDrop,
-            );
-
-            btnClearAll?.addEventListener("click", () =>
-                ConversionContext.clearFiles(this.mode),
-            );
-            btnProcessAll?.addEventListener("click", () => {
-                const options = this.getOptions();
-                ConversionService.runConversion(this.mode, options);
-            });
-        }
-
-        disconnectedCallback() {
-            this.unsubscribe?.();
-            window.removeEventListener(
-                "epub2everything:files-dropped",
-                this.handleGlobalDrop,
-            );
-        }
-
-        private handleGlobalDrop = (e: any) => {
-            // Only add files if this tab is active
-            const active = document.querySelector(
-                `.tab-btn[data-tab="${this.mode}"]`,
-            );
-            const isTabActive = active?.classList.contains("shadow-xl"); // Check for active class indicator
-
-            if (isTabActive && e.detail && e.detail.files) {
-                ConversionContext.addFiles(this.mode, e.detail.files);
-            }
-        };
-
-        private getOptions() {
-            const removeImages = this.querySelector(
-                "#opt-remove-images",
-            ) as HTMLInputElement;
-            const skipLinks = this.querySelector(
-                "#opt-skip-links",
-            ) as HTMLInputElement;
-            const extractImages = this.querySelector(
-                "#opt-image-mode",
-            ) as HTMLInputElement;
-            const highQuality = this.querySelector(
-                "#opt-high-quality",
-            ) as HTMLInputElement;
-
-            return {
-                removeImages: removeImages?.checked ?? false,
-                skipLinks: skipLinks?.checked ?? true,
-                extractImages:
-                    (extractImages?.checked || highQuality?.checked) ?? false,
-            };
-        }
-
-        private updateContainerState(files: any[], processing: boolean) {
-            const listContainer = this.querySelector(
-                "#file-list-container",
-            ) as HTMLElement;
-            const countEl = this.querySelector("#file-count") as HTMLElement;
-            const btnProcess = this.querySelector(
-                "#btn-process-all",
-            ) as HTMLButtonElement;
-
-            if (files.length === 0) {
-                listContainer.classList.add("hidden");
-            } else {
-                listContainer.classList.remove("hidden");
-                countEl.textContent = files.length.toString();
-                btnProcess.disabled =
-                    processing || files.every((f) => f.status === "complete");
-                btnProcess.textContent = processing
-                    ? "Processing..."
-                    : `Process ${files.length} Files`;
-            }
-        }
-    }
-
-    customElements.define("epub-converter", EpubConverterUI);
-</script>
+    {/* Pass icon slot as children */}
+    <slot name="icon" />
+</ConverterTabUI>

@@ -1,6 +1,19 @@
 ---
 import ConverterTab from "../ui/ConverterTab.astro";
-import OptionCard from "../ui/OptionCard.astro";
+
+const options = [
+    {
+        id: "removeImages",
+        label: "Remove Images",
+        description: "Reduce file size by excluding all images",
+    },
+    {
+        id: "skipLinks",
+        label: "Remove Links",
+        description: "Simplify the text by removing all hyperlinks",
+        defaultValue: true,
+    },
+];
 ---
 
 <ConverterTab
@@ -8,6 +21,7 @@ import OptionCard from "../ui/OptionCard.astro";
     color="blue"
     title="Word Document (DOCX)"
     subtitle="Convert EPUB to editable Word files"
+    options={options}
 >
     <svg
         slot="icon"
@@ -23,20 +37,4 @@ import OptionCard from "../ui/OptionCard.astro";
             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
         ></path>
     </svg>
-
-    <fragment slot="options">
-        <OptionCard
-            id="opt-remove-images"
-            label="Remove Images"
-            description="Reduce file size by excluding all images"
-            color="blue"
-        />
-        <OptionCard
-            id="opt-skip-links"
-            label="Remove Links"
-            description="Simplify the text by removing all hyperlinks"
-            checked={true}
-            color="blue"
-        />
-    </fragment>
 </ConverterTab>

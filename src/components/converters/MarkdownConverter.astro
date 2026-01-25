@@ -1,6 +1,20 @@
 ---
 import ConverterTab from "../ui/ConverterTab.astro";
-import OptionCard from "../ui/OptionCard.astro";
+
+const options = [
+    {
+        id: "extractImages",
+        label: "Extract Images",
+        description:
+            "Images will be exported as separate files in a ZIP archive",
+    },
+    {
+        id: "skipLinks",
+        label: "Remove Links",
+        description: "Simplify the text by removing all hyperlinks",
+        defaultValue: true,
+    },
+];
 ---
 
 <ConverterTab
@@ -8,6 +22,7 @@ import OptionCard from "../ui/OptionCard.astro";
     color="indigo"
     title="Markdown Converter"
     subtitle="Convert EPUB to LLM-ready Markdown"
+    options={options}
 >
     <svg
         slot="icon"
@@ -28,20 +43,4 @@ import OptionCard from "../ui/OptionCard.astro";
             stroke-linecap="round"
             stroke-linejoin="round"></path>
     </svg>
-
-    <fragment slot="options">
-        <OptionCard
-            id="opt-image-mode"
-            label="Extract Images"
-            description="Images will be exported as separate files in a ZIP archive"
-            color="indigo"
-        />
-        <OptionCard
-            id="opt-skip-links"
-            label="Remove Links"
-            description="Simplify the text by removing all hyperlinks"
-            checked={true}
-            color="indigo"
-        />
-    </fragment>
 </ConverterTab>
