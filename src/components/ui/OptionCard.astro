@@ -1,0 +1,49 @@
+---
+interface Props {
+    id: string;
+    label: string;
+    description: string;
+    checked?: boolean;
+    color?: "indigo" | "blue" | "emerald" | "amber";
+}
+
+const {
+    id,
+    label,
+    description,
+    checked = false,
+    color = "indigo",
+} = Astro.props;
+
+const colorClasses = {
+    indigo: "text-indigo-600 focus:ring-indigo-500 hover:border-indigo-200",
+    blue: "text-blue-600 focus:ring-blue-500 hover:border-blue-200",
+    emerald: "text-emerald-600 focus:ring-emerald-500 hover:border-emerald-200",
+    amber: "text-amber-600 focus:ring-amber-500 hover:border-amber-200",
+};
+
+const c = colorClasses[color];
+---
+
+<label
+    class={`flex items-start gap-4 cursor-pointer group p-4 rounded-2xl border border-zinc-100 bg-zinc-50/30 transition-all duration-300 ${c.split(" ").pop()}`}
+>
+    <div class="pt-0.5">
+        <input
+            type="checkbox"
+            id={id}
+            checked={checked}
+            class={`peer h-5 w-5 rounded-lg border-zinc-300 transition-all ${c.split(" ").slice(0, 2).join(" ")}`}
+        />
+    </div>
+    <div class="flex-1 min-w-0">
+        <span
+            class="block text-sm font-bold text-zinc-800 tracking-tight group-hover:text-zinc-900 transition-colors"
+            >{label}</span
+        >
+        <span
+            class="block text-xs text-zinc-400 font-medium leading-relaxed mt-0.5"
+            >{description}</span
+        >
+    </div>
+</label>

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
 	title?: string;
@@ -16,7 +17,10 @@ const {
 } = Astro.props;
 
 const siteUrl = Astro.site ? Astro.site.toString() : Astro.url.origin;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || Astro.url.origin);
+const canonicalURL = new URL(
+	Astro.url.pathname,
+	Astro.site || Astro.url.origin,
+);
 const ogImageURL = new URL(image, siteUrl);
 ---
 
@@ -27,7 +31,8 @@ const ogImageURL = new URL(image, siteUrl);
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
-		
+		<ClientRouter />
+
 		<!-- Canonical URL -->
 		<link rel="canonical" href={canonicalURL} />
 

@@ -18,37 +18,37 @@ import ToolButton from "../components/common/ToolButton.astro";
 				/* Header / Actions - Flex on mobile (avoids overlap), Sticky/Fixed on desktop */
 			}
 			<div
-				class="flex justify-end mb-4 sm:fixed sm:top-6 sm:right-6 sm:mb-0 z-50"
+				class="flex justify-end mb-4 sm:fixed sm:top-6 sm:right-6 sm:mb-0 z-50 p-2"
 			>
 				<GitHubButton />
 			</div>
 
 			{/* Hero Section */}
-			<div class="text-center mb-12 animate-fade-in">
+			<div class="text-center mb-16 reveal" style="animation-delay: 0.1s">
 				<div
-					class="inline-flex items-center justify-center p-4 bg-indigo-50 rounded-3xl mb-6 shadow-sm border border-indigo-100/50"
+					class="inline-flex items-center justify-center p-5 bg-white rounded-[2rem] mb-8 shadow-2xl shadow-indigo-100/50 border border-white/50 glass"
 				>
-					<img src="/favicon.svg" alt="Logo" class="w-10 h-10" />
+					<img src="/favicon.svg" alt="Logo" class="w-12 h-12" />
 				</div>
 				<h1
-					class="text-4xl font-black text-zinc-900 tracking-tight sm:text-5xl mb-4"
+					class="text-5xl font-black text-zinc-900 tracking-tighter sm:text-7xl mb-6"
 				>
-					epub2everything <span class="text-indigo-600">Suite</span>
+					epub2everything <span class="text-gradient">Suite</span>
 				</h1>
 				<p
-					class="text-lg text-zinc-500 max-w-xl mx-auto leading-relaxed"
+					class="text-xl text-zinc-500 max-w-2xl mx-auto leading-relaxed font-medium"
 				>
-					A powerful, <span
-						class="text-zinc-900 border-b-2 border-indigo-200"
+					A high-performance, <span
+						class="text-zinc-900 border-b-4 border-indigo-100/50"
 						>client-side only</span
-					> toolkit for your EPUB library. No cloud. No limits. Just your
-					data.
+					> toolkit for your EPUB library.
 				</p>
 			</div>
 
 			{/* Tool Selector Grid */}
 			<div
-				class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 max-w-5xl mx-auto mb-12"
+				class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 max-w-5xl mx-auto mb-16 reveal"
+				style="animation-delay: 0.2s"
 			>
 				<ToolButton
 					id="md"
@@ -58,18 +58,18 @@ import ToolButton from "../components/common/ToolButton.astro";
 					isActive={true}
 				>
 					<svg
-						class="w-5 h-5"
+						class="w-6 h-6"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
 						><path
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							stroke-width="2"
+							stroke-width="2.5"
 							d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v12a2 2 0 01-2 2z"
 						></path><path
 							d="M14 3v5h5"
-							stroke-width="2"
+							stroke-width="2.5"
 							stroke-linecap="round"
 							stroke-linejoin="round"></path></svg
 					>
@@ -82,14 +82,14 @@ import ToolButton from "../components/common/ToolButton.astro";
 					color="blue"
 				>
 					<svg
-						class="w-5 h-5"
+						class="w-6 h-6"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
 						><path
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							stroke-width="2"
+							stroke-width="2.5"
 							d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
 						></path></svg
 					>
@@ -102,14 +102,14 @@ import ToolButton from "../components/common/ToolButton.astro";
 					color="emerald"
 				>
 					<svg
-						class="w-5 h-5"
+						class="w-6 h-6"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
 						><path
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							stroke-width="2"
+							stroke-width="2.5"
 							d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
 						></path></svg
 					>
@@ -122,14 +122,14 @@ import ToolButton from "../components/common/ToolButton.astro";
 					color="amber"
 				>
 					<svg
-						class="w-5 h-5"
+						class="w-6 h-6"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
 						><path
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							stroke-width="2"
+							stroke-width="2.5"
 							d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h14a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
 						></path></svg
 					>
@@ -139,49 +139,44 @@ import ToolButton from "../components/common/ToolButton.astro";
 			{/* Tool Sections */}
 			<div
 				id="converter-panels"
-				class="relative max-w-5xl mx-auto min-h-[400px]"
+				class="relative max-w-5xl mx-auto min-h-[500px] reveal"
+				style="animation-delay: 0.3s"
 			>
-				<div data-panel="md" class="tab-panel animate-slide-up">
+				<div data-panel="md" class="tab-panel">
 					<MarkdownConverter />
 				</div>
-				<div
-					data-panel="docx"
-					class="tab-panel hidden animate-slide-up"
-				>
+				<div data-panel="docx" class="tab-panel hidden">
 					<DocxConverter />
 				</div>
-				<div data-panel="pdf" class="tab-panel hidden animate-slide-up">
+				<div data-panel="pdf" class="tab-panel hidden">
 					<PdfConverter />
 				</div>
-				<div
-					data-panel="gallery"
-					class="tab-panel hidden animate-slide-up"
-				>
+				<div data-panel="gallery" class="tab-panel hidden">
 					<GalleryExtractor />
 				</div>
 			</div>
 
 			{/* Footer */}
 			<footer
-				class="mt-8 border-t border-zinc-200 pt-6 text-center text-zinc-400 text-xs space-y-2"
+				class="mt-16 border-t border-zinc-200 pt-8 pb-12 text-center text-zinc-400 text-xs space-y-4 reveal"
+				style="animation-delay: 0.4s"
 			>
-				<p>
+				<p class="font-bold">
 					Processed entirely in your browser. No data leaves your
 					device.
 				</p>
-				<p class="max-w-lg mx-auto text-zinc-400">
+				<p class="max-w-xl mx-auto text-zinc-400 leading-relaxed">
 					This tool supports <strong>DRM-free files only</strong>.
 					Please use strictly for files you possess the legal right to
 					process (e.g., self-authored, public domain, or personal
-					backups for private use).
-					<br />
+					backups).
 				</p>
 				<p>
 					<a
 						href="https://opensource.org/licenses/MIT"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="text-zinc-500 hover:text-indigo-600 transition-colors inline-flex items-center gap-1"
+						class="bg-zinc-100 hover:bg-zinc-200 text-zinc-600 px-4 py-2 rounded-full font-bold transition-all inline-flex items-center gap-2"
 					>
 						<span>MIT License</span>
 						<svg
@@ -189,7 +184,7 @@ import ToolButton from "../components/common/ToolButton.astro";
 							viewBox="0 0 24 24"
 							fill="none"
 							stroke="currentColor"
-							stroke-width="2"
+							stroke-width="3"
 							><path
 								d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
 							></path><polyline points="15 3 21 3 21 9"
@@ -204,134 +199,19 @@ import ToolButton from "../components/common/ToolButton.astro";
 	<GlobalDropOverlay />
 </Layout>
 
-<style is:global>
-	@keyframes fade-in {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
-	@keyframes slide-up {
-		from {
-			opacity: 0;
-			transform: translateY(20px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-	.animate-fade-in {
-		animation: fade-in 0.6s ease-out forwards;
-	}
-	.animate-slide-up {
-		animation: slide-up 0.5s ease-out forwards;
-	}
-</style>
-
 <script>
-	const btns = document.querySelectorAll(".tab-btn");
-	const panels = document.querySelectorAll(".tab-panel");
+	import {
+		initTabs,
+		initGlobalDragDrop,
+	} from "../lib/infrastructure/ui/orchestrator";
 
-	const config: Record<string, string> = {
-		md: "indigo",
-		docx: "blue",
-		pdf: "emerald",
-		gallery: "amber",
-	};
-
-	btns.forEach((btn) => {
-		btn.addEventListener("click", () => {
-			const target = (btn as HTMLElement).dataset.tab!;
-			const color = (btn as HTMLElement).dataset.color!;
-
-			// Reset all buttons
-			btns.forEach((b) => {
-				const bElem = b as HTMLElement;
-				const bColor = bElem.dataset.color!;
-
-				// Inactive classes
-				bElem.classList.remove(
-					`border-${bColor}-600`,
-					`shadow-xl`,
-					`shadow-${bColor}-100`,
-					`-translate-y-0.5`,
-				);
-				bElem.classList.add(
-					"border-zinc-100",
-					"opacity-80",
-					"grayscale-[0.5]",
-				);
-
-				const dot = bElem.querySelector(".active-dot");
-				if (dot) dot.classList.replace("opacity-100", "opacity-0");
-			});
-
-			// Activate clicked button
-			const btnElem = btn as HTMLElement;
-			btnElem.classList.add(
-				`border-${color}-600`,
-				"shadow-xl",
-				`shadow-${color}-100`,
-				"-translate-y-0.5",
-			);
-			btnElem.classList.remove(
-				"border-zinc-100",
-				"opacity-80",
-				"grayscale-[0.5]",
-			);
-
-			const dot = btnElem.querySelector(".active-dot");
-			if (dot) dot.classList.replace("opacity-0", "opacity-100");
-
-			// Update panels
-			panels.forEach((p) => p.classList.add("hidden"));
-			const activePanel = document.querySelector(
-				`[data-panel="${target}"]`,
-			);
-			if (activePanel) activePanel.classList.remove("hidden");
-		});
+	// Re-initialize logic after ViewTransitions/ClientRouter swap
+	document.addEventListener("astro:page-load", () => {
+		initTabs();
+		initGlobalDragDrop();
 	});
 
-	// Global Drag & Drop Logic
-	const overlay = document.getElementById("global-drop-overlay");
-	let dragCounter = 0;
-
-	window.addEventListener("dragenter", (e) => {
-		e.preventDefault();
-		dragCounter++;
-		if (dragCounter === 1) {
-			overlay?.classList.add("dragging");
-		}
-	});
-
-	window.addEventListener("dragover", (e) => {
-		e.preventDefault();
-	});
-
-	window.addEventListener("dragleave", (e) => {
-		e.preventDefault();
-		dragCounter--;
-		if (dragCounter === 0) {
-			overlay?.classList.remove("dragging");
-		}
-	});
-
-	window.addEventListener("drop", (e) => {
-		e.preventDefault();
-		dragCounter = 0;
-		overlay?.classList.remove("dragging");
-
-		if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
-			const files = Array.from(e.dataTransfer.files);
-			// Dispatch custom event for the active uploader to catch
-			window.dispatchEvent(
-				new CustomEvent("epub2everything:files-dropped", {
-					detail: { files },
-				}),
-			);
-		}
-	});
+	// Initial load
+	initTabs();
+	initGlobalDragDrop();
 </script>

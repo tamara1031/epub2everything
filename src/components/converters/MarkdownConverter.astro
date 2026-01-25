@@ -1,129 +1,68 @@
 ---
-import CoverIcon from "../common/CoverIcon.astro";
+import DropZone from "../ui/DropZone.astro";
+import OptionCard from "../ui/OptionCard.astro";
 ---
 
-<div class="converter-box space-y-6" data-mode="markdown">
+<div class="converter-box space-y-6 reveal" data-mode="markdown">
     {/* Drop Zone */}
-    <div
-        id="drop-zone"
-        class="border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-200 cursor-pointer relative group bg-white hover:bg-zinc-50 border-zinc-300 hover:border-indigo-400"
-    >
-        <input
-            type="file"
-            accept=".epub"
-            multiple
-            class="hidden"
-            id="file-input"
-        />
-        <div class="space-y-4 pointer-events-none">
-            <div
-                class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center transition-all bg-indigo-50 group-hover:bg-indigo-100 group-hover:rotate-3 shadow-sm"
-            >
-                <svg
-                    class="w-8 h-8 text-indigo-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                    ></path>
-                </svg>
-            </div>
-            <div>
-                <p class="text-lg font-bold text-zinc-900">
-                    Markdown Converter
-                </p>
-                <p class="text-sm text-zinc-500 mt-1">
-                    Convert EPUB to LLM-ready Markdown
-                </p>
-            </div>
-        </div>
-    </div>
+    <DropZone
+        title="Markdown Converter"
+        subtitle="Convert EPUB to LLM-ready Markdown"
+        color="indigo"
+    />
 
     {/* Options Panel */}
-    <div class="bg-white rounded-2xl shadow-sm border border-zinc-200 p-6">
+    <div class="glass rounded-3xl p-6 border border-zinc-200/50">
         <h3
-            class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4"
+            class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-4 px-1"
         >
             Conversion Options
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="space-y-3">
-                <label
-                    class="flex items-center gap-3 cursor-pointer group p-3 rounded-xl border border-zinc-100 hover:border-indigo-200 transition-all"
-                >
-                    <input
-                        type="checkbox"
-                        id="opt-image-mode"
-                        class="peer h-5 w-5 rounded-md border-zinc-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    <div class="flex-1">
-                        <span class="block text-sm font-semibold text-zinc-700"
-                            >Extract Images</span
-                        >
-                        <span
-                            class="block text-xs text-zinc-400 text-mode-label"
-                            >Images will be exported as separate files in a ZIP
-                            archive</span
-                        >
-                    </div>
-                </label>
-            </div>
-            <div class="space-y-3">
-                <label
-                    class="flex items-center gap-3 cursor-pointer group p-3 rounded-xl border border-zinc-100 hover:border-indigo-200 transition-all"
-                >
-                    <input
-                        type="checkbox"
-                        id="opt-skip-links"
-                        checked
-                        class="peer h-5 w-5 rounded-md border-zinc-300 text-indigo-600 focus:ring-indigo-500"
-                    />
-                    <div class="flex-1">
-                        <span class="block text-sm font-semibold text-zinc-700"
-                            >Remove Links</span
-                        >
-                        <span class="block text-xs text-zinc-400"
-                            >Simplify the text by removing all hyperlinks</span
-                        >
-                    </div>
-                </label>
-            </div>
+            <OptionCard
+                id="opt-image-mode"
+                label="Extract Images"
+                description="Images will be exported as separate files in a ZIP archive"
+                color="indigo"
+            />
+            <OptionCard
+                id="opt-skip-links"
+                label="Remove Links"
+                description="Simplify the text by removing all hyperlinks"
+                checked={true}
+                color="indigo"
+            />
         </div>
     </div>
 
     {/* File List */}
     <div
         id="file-list-container"
-        class="hidden bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden"
+        class="hidden glass rounded-3xl border border-zinc-200/50 overflow-hidden"
     >
         <div
             class="px-6 py-4 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/20"
         >
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-3">
                 <span
-                    class="bg-zinc-900 text-white text-[10px] font-black px-2 py-0.5 rounded-full"
+                    class="bg-zinc-900 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm"
                     id="file-count">0</span
                 >
-                <h2 class="text-sm font-bold text-zinc-800">
+                <h2 class="text-sm font-black text-zinc-800 tracking-tight">
                     Files to Process
                 </h2>
             </div>
             <button
                 id="btn-clear-all"
-                class="text-xs font-medium text-zinc-400 hover:text-rose-500 transition-colors"
+                class="text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-rose-500 transition-colors"
                 >Clear All</button
             >
         </div>
         <div id="file-list" class="divide-y divide-zinc-100"></div>
-        <div class="p-4 bg-zinc-50/50 border-t border-zinc-100">
+        <div class="p-4 bg-zinc-50/30 border-t border-zinc-100/50">
             <button
                 id="btn-process-all"
-                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-xl font-bold text-sm shadow-indigo-200 shadow-lg transition-all active:scale-[0.98] flex justify-center items-center gap-2"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-black text-sm shadow-indigo-200 shadow-xl transition-all active:scale-[0.98] flex justify-center items-center gap-2"
             >
                 Start Conversion
             </button>
@@ -132,11 +71,7 @@ import CoverIcon from "../common/CoverIcon.astro";
 </div>
 
 <script>
-    import { EpubParser } from "../../lib/domain/epub/parser";
-    import {
-        processMarkdown,
-        estimateTokens,
-    } from "../../lib/application/conversion";
+    import { processMarkdown } from "../../lib/application/conversion";
     import { setupGenericUploader } from "../../lib/infrastructure/ui/orchestrator";
 
     const container = document.querySelector(
@@ -160,18 +95,5 @@ import CoverIcon from "../common/CoverIcon.astro";
                 };
             },
         );
-
-        // Toggle specific label logic for Markdown
-        const chkImageMode = container.querySelector(
-            "#opt-image-mode",
-        ) as HTMLInputElement;
-        const labelText = container.querySelector(".text-mode-label");
-        if (chkImageMode && labelText) {
-            chkImageMode.addEventListener("change", () => {
-                labelText.textContent = chkImageMode.checked
-                    ? "Images will be exported as separate files in a ZIP archive"
-                    : "Images will be removed from the markdown output";
-            });
-        }
     }
 </script>

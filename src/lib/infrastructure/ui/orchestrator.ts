@@ -314,3 +314,115 @@ export function setupGenericUploader(
         }
     });
 }
+
+export function initTabs() {
+    const btns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+
+    btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const btnElem = btn as HTMLElement;
+            const target = btnElem.dataset.tab!;
+            const color = btnElem.dataset.color!;
+
+            // Reset all buttons
+            btns.forEach((b) => {
+                const bElem = b as HTMLElement;
+                const bColor = bElem.dataset.color!;
+
+                bElem.classList.remove(
+                    `border-${bColor}-600`,
+                    `shadow-xl`,
+                    `shadow-${bColor}-100`,
+                    `-translate-y-0.5`,
+                );
+                bElem.classList.add(
+                    "border-zinc-100",
+                    "opacity-80",
+                    "grayscale-[0.5]",
+                );
+
+                const dot = bElem.querySelector(".active-dot");
+                if (dot) dot.classList.replace("opacity-100", "opacity-0");
+            });
+
+            // Activate clicked button
+            btnElem.classList.add(
+                `border-${color}-600`,
+                "shadow-xl",
+                `shadow-${color}-100`,
+                "-translate-y-0.5",
+            );
+            btnElem.classList.remove(
+                "border-zinc-100",
+                "opacity-80",
+                "grayscale-[0.5]",
+            );
+
+            const dot = btnElem.querySelector(".active-dot");
+            if (dot) dot.classList.replace("opacity-0", "opacity-100");
+
+            // Update panels
+            panels.forEach((p) => {
+                p.classList.add("hidden");
+                const box = p.querySelector('.converter-box');
+                if (box) box.classList.remove('reveal');
+            });
+
+            const activePanel = document.querySelector(
+                `[data-panel="${target}"]`,
+            ) as HTMLElement;
+
+            if (activePanel) {
+                activePanel.classList.remove("hidden");
+                const box = activePanel.querySelector('.converter-box');
+                if (box) {
+                    // Force reflow to re-trigger animation
+                    void (box as HTMLElement).offsetWidth;
+                    box.classList.add('reveal');
+                }
+            }
+        });
+    });
+}
+
+export function initGlobalDragDrop() {
+    const overlay = document.getElementById("global-drop-overlay");
+    let dragCounter = 0;
+
+    window.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        dragCounter++;
+        if (dragCounter === 1) {
+            overlay?.classList.add("dragging");
+        }
+    });
+
+    window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+    });
+
+    window.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter === 0) {
+            overlay?.classList.remove("dragging");
+        }
+    });
+
+    window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        overlay?.classList.remove("dragging");
+
+        if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
+            const files = Array.from(e.dataTransfer.files);
+            window.dispatchEvent(
+                new CustomEvent("epub2everything:files-dropped", {
+                    detail: { files },
+                }),
+            );
+        }
+    });
+}
+
