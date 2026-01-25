@@ -237,13 +237,6 @@ export default function FileUploader() {
                 </div>
             )}
 
-            {/* Footer / License */}
-            <div className="mt-12 border-t pt-8 text-center text-sm text-gray-500">
-                <p>epub2everything is a client-side tool. No data is sent to any server.</p>
-                <p className="mt-2">
-                    Released under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">MIT License</a>.
-                </p>
-            </div>
         </div>
     );
 }
