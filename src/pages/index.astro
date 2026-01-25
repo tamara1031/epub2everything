@@ -1,0 +1,25 @@
+---
+import Layout from "../layouts/Layout.astro";
+import FileUploader from "../components/FileUploader";
+---
+
+<Layout>
+	<main class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+		<div class="max-w-4xl mx-auto text-center mb-12">
+			<h1
+				class="text-4xl font-extrabold text-gray-900 tracking-tight sm:text-5xl mb-4"
+			>
+				Epub to Markdown Converter
+			</h1>
+			<p class="text-xl text-gray-600">
+				Privacy-first, client-side conversion for LLM processing.
+			</p>
+		</div>
+
+		<FileUploader client:load />
+
+		<footer class="mt-16 text-center text-gray-500 text-sm">
+			<p>Processed entirely in your browser. No files are uploaded.</p>
+		</footer>
+	</main>
+</Layout>
