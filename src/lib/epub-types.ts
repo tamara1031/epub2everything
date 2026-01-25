@@ -20,6 +20,7 @@ export interface EpubStructure {
 export interface ConversionOptions {
     removeImages: boolean; // If true, replace img tags with alt text only
     skipLinks: boolean; // If true, remove <a> tags but keep text
+    extractImages?: boolean; // If true, export as ZIP with separate images folder
 }
 
 export interface ChapterContent {

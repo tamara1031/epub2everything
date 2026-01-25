@@ -165,7 +165,7 @@ export class EpubParser {
                 ext === 'gif' ? 'image/gif' :
                     ext === 'svg' ? 'image/svg+xml' : 'application/octet-stream';
 
-        return `data:${mimeType};base66,${base64}`;
+        return `data:${mimeType};base64,${base64}`;
     }
 
     // Kept for backward compatibility, but updated logic
@@ -174,5 +174,46 @@ export class EpubParser {
         // This is only used when resolving relative to the OPF file
         const fullPath = this.resolveRelativePath(href);
         return this.getFileAsBase64(fullPath);
+    }
+
+    async getCoverImage(): Promise<string | null> {
+        if (!this.structure) throw new Error('EPUB not loaded');
+
+        // 1. Try to find item with properties="cover-image" in Manifest (standard EPUB3)
+        // We didn't parse properties in parseManifest, so we might need to look at raw OPF doc again or update parseManifest.
+        // Updating parseManifest is better but requires reload.
+        // Let's just re-parse OPF here or store the DOM? No, simpler to just assume we might not have 'properties' in our simple EpubManifestItem.
+        // Let's read the OPF again or just search our manifest. Wait, we don't store properties in `EpubManifestItem`.
+
+        // Let's parse OPF again quickly since we have the path.
+        const opfContent = await this.zip.file(this.structure.opfPath)?.async('string');
+        if (!opfContent) return null;
+        const doc = this.parser.parseFromString(opfContent, 'text/xml'); // application/xml
+
+        let coverHref: string | null = null;
+
+        // Strategy A: properties="cover-image"
+        const coverItem = doc.querySelector('manifest > item[properties~="cover-image"]');
+        if (coverItem) {
+            coverHref = coverItem.getAttribute('href');
+        }
+
+        // Strategy B: meta name="cover"
+        if (!coverHref) {
+            const metaCover = doc.querySelector('metadata > meta[name="cover"]');
+            if (metaCover) {
+                const coverId = metaCover.getAttribute('content');
+                if (coverId) {
+                    const item = doc.querySelector(`manifest > item[id="${coverId}"]`);
+                    if (item) coverHref = item.getAttribute('href');
+                }
+            }
+        }
+
+        if (coverHref) {
+            return this.getResource(coverHref);
+        }
+
+        return null;
     }
 }

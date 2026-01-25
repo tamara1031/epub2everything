@@ -20,6 +20,7 @@
     "jszip": "^3.10.1",
     "tailwindcss": "^4.1.18",
     "turndown": "^7.2.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite-plugin-pwa": "^1.2.0"
   }
 }

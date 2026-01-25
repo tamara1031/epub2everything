@@ -1,0 +1,248 @@
+import type { EpubStructure, ConversionOptions } from './epub-types';
+import { EpubParser } from './epub-parser';
+
+export type UploaderMode = 'markdown' | 'docx' | 'pdf' | 'gallery';
+
+export interface FileItem {
+    id: string;
+    file: File;
+    status: "idle" | "parsing" | "converting" | "complete" | "error";
+    progress: number;
+    progressText: string;
+    result?: string | Blob;
+    tokenCount?: number;
+    error?: string;
+    cover?: string;
+    extension?: string;
+    mode: UploaderMode;
+}
+
+export function setupGenericUploader(
+    container: HTMLElement,
+    mode: UploaderMode,
+    processFn: (
+        parser: EpubParser,
+        structure: EpubStructure,
+        options: ConversionOptions,
+        updateProgress: (val: number, text: string) => void
+    ) => Promise<{ data: string | Blob, tokens: number, extension: string }>
+) {
+    let files: FileItem[] = [];
+    let isProcessing = false;
+
+    // Elements
+    const dropZone = container.querySelector('#drop-zone') as HTMLElement;
+    const fileInput = container.querySelector('#file-input') as HTMLInputElement;
+    const fileListContainer = container.querySelector('#file-list-container') as HTMLElement;
+    const fileListEl = container.querySelector('#file-list') as HTMLElement;
+    const fileCountEl = container.querySelector('#file-count') as HTMLElement;
+    const btnClearAll = container.querySelector('#btn-clear-all') as HTMLButtonElement;
+    const btnProcessAll = container.querySelector('#btn-process-all') as HTMLButtonElement;
+
+    // Options (Extract values from UI)
+    const getOptions = (): ConversionOptions => {
+        const removeImages = container.querySelector('#opt-remove-images') as HTMLInputElement;
+        const skipLinks = container.querySelector('#opt-skip-links') as HTMLInputElement;
+        const extractImages = container.querySelector('#opt-image-mode') as HTMLInputElement;
+
+        return {
+            removeImages: removeImages?.checked ?? false,
+            skipLinks: skipLinks?.checked ?? true,
+            extractImages: extractImages?.checked ?? false
+        };
+    };
+
+    const render = () => {
+        if (files.length === 0) {
+            fileListContainer.classList.add('hidden');
+            return;
+        }
+        fileListContainer.classList.remove('hidden');
+        fileCountEl.textContent = files.length.toString();
+
+        fileListEl.innerHTML = '';
+        files.forEach(item => {
+            const div = document.createElement('div');
+            div.className = "p-4 flex items-center gap-4 transition-all hover:bg-zinc-50/50";
+
+            const isComplete = item.status === 'complete';
+            const isError = item.status === 'error';
+            const isProcessingItem = item.status === 'converting' || item.status === 'parsing';
+
+            // Cover / Icon
+            let iconHtml = '';
+            if (item.cover) {
+                iconHtml = `<img src="${item.cover}" class="w-10 h-14 object-cover rounded shadow-sm" />`;
+            } else {
+                const iconColor = isComplete ? 'bg-emerald-50 text-emerald-600' : 'bg-zinc-100 text-zinc-400';
+                iconHtml = `<div class="w-10 h-10 rounded-lg ${iconColor} flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                </div>`;
+            }
+
+            // Action Button (Print for PDF, Download/ZIP for others)
+            let actionBtn = '';
+            if (isComplete) {
+                if (item.mode === 'pdf') {
+                    actionBtn = `<button class="btn-action p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all" data-id="${item.id}" title="Print PDF"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg></button>`;
+                } else if (item.mode === 'gallery' || item.extension === 'zip') {
+                    actionBtn = `<button class="btn-action p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-all" data-id="${item.id}" title="Download ZIP"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button>`;
+                } else {
+                    actionBtn = `<button class="btn-action p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all" data-id="${item.id}" title="Download"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button>`;
+                }
+            }
+
+            div.innerHTML = `
+                ${iconHtml}
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm font-semibold text-zinc-900 truncate pr-2">${item.file.name}</span>
+                        ${item.tokenCount ? `<span class="text-[10px] font-mono text-zinc-400">~${Math.ceil(item.tokenCount / 1000)}k tokens</span>` : ''}
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        ${isProcessingItem ? `<div class="w-full h-1 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${item.progress}%"></div></div>` : ''}
+                        <span class="text-[10px] uppercase font-bold tracking-tight ${isError ? 'text-rose-500' : isComplete ? 'text-emerald-500' : 'text-zinc-400'}">${item.progressText}</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    ${actionBtn}
+                    <button class="btn-remove p-2 text-zinc-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" data-id="${item.id}" ${isProcessing ? 'disabled' : ''}><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
+                </div>
+            `;
+
+            fileListEl.appendChild(div);
+        });
+
+        // Event Listeners for buttons
+        fileListEl.querySelectorAll('.btn-remove').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = (e.currentTarget as HTMLElement).dataset.id;
+                files = files.filter(f => f.id !== id);
+                render();
+            });
+        });
+
+        fileListEl.querySelectorAll('.btn-action').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = (e.currentTarget as HTMLElement).dataset.id;
+                const file = files.find(f => f.id === id);
+                if (file) handleAction(file);
+            });
+        });
+
+        btnProcessAll.disabled = isProcessing || files.length === 0 || files.every(f => f.status === 'complete');
+        btnProcessAll.textContent = isProcessing ? 'Processing...' : `Process ${files.length} Files`;
+    };
+
+    const handleAction = (item: FileItem) => {
+        if (!item.result) return;
+
+        if (item.mode === 'pdf') {
+            const printWindow = window.open('', '_blank');
+            if (printWindow) {
+                printWindow.document.write(item.result as string);
+                printWindow.document.close();
+                printWindow.onload = () => {
+                    printWindow.print();
+                };
+            }
+            return;
+        }
+
+        const blob = item.result instanceof Blob ? item.result : new Blob([item.result], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${item.file.name.replace(/\.epub$/i, '')}.${item.extension || 'md'}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    const addFiles = (newFiles: File[]) => {
+        const items: FileItem[] = newFiles.map(f => ({
+            id: Math.random().toString(36).substr(2, 9),
+            file: f,
+            status: "idle",
+            progress: 0,
+            progressText: "Waiting...",
+            mode: mode
+        }));
+        files = [...files, ...items];
+        render();
+    };
+
+    const runConversion = async () => {
+        if (isProcessing) return;
+        isProcessing = true;
+        render();
+
+        const options = getOptions();
+
+        for (let item of files) {
+            if (item.status === 'complete') continue;
+
+            const updateItem = (updates: Partial<FileItem>) => {
+                Object.assign(item, updates);
+                render();
+            };
+
+            try {
+                updateItem({ status: 'parsing', progress: 5, progressText: 'Analyzing EPUB...' });
+                const parser = new EpubParser();
+                await parser.load(item.file);
+                const structure = parser.getStructure();
+                const cover = await parser.getCoverImage();
+                updateItem({ cover: cover || undefined, status: 'converting', progress: 15 });
+
+                const result = await processFn(parser, structure, options, (val, text) => {
+                    updateItem({ progress: val, progressText: text });
+                });
+
+                updateItem({
+                    status: 'complete',
+                    progress: 100,
+                    progressText: 'Done',
+                    result: result.data,
+                    tokenCount: result.tokens,
+                    extension: result.extension
+                });
+            } catch (e: any) {
+                updateItem({ status: 'error', progressText: 'Failed', error: e.message });
+            }
+        }
+
+        isProcessing = false;
+        render();
+    };
+
+    // Listeners
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files) addFiles(Array.from(fileInput.files));
+        fileInput.value = '';
+    });
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-indigo-400', 'bg-indigo-50/50');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-indigo-400', 'bg-indigo-50/50');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-indigo-400', 'bg-indigo-50/50');
+        if (e.dataTransfer?.files) addFiles(Array.from(e.dataTransfer.files));
+    });
+
+    btnClearAll.addEventListener('click', () => {
+        files = [];
+        render();
+    });
+
+    btnProcessAll.addEventListener('click', runConversion);
+}

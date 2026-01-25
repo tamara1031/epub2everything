@@ -1,14 +1,17 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import FileUploader from "../components/FileUploader.astro";
 import GitHubButton from "../components/GitHubButton.astro";
+import MarkdownConverter from "../components/converters/MarkdownConverter.astro";
+import DocxConverter from "../components/converters/DocxConverter.astro";
+import PdfConverter from "../components/converters/PdfConverter.astro";
+import GalleryExtractor from "../components/converters/GalleryExtractor.astro";
 ---
 
 <Layout>
 	<main
-		class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 selection:bg-indigo-100 selection:text-indigo-900 flex flex-col justify-center"
+		class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 selection:bg-indigo-100 selection:text-indigo-900 flex flex-col items-center"
 	>
-		<div class="max-w-3xl mx-auto w-full">
+		<div class="max-w-4xl mx-auto w-full">
 			{
 				/* Header / Actions - Flex on mobile (avoids overlap), Sticky/Fixed on desktop */
 			}
@@ -19,31 +22,290 @@ import GitHubButton from "../components/GitHubButton.astro";
 			</div>
 
 			{/* Hero Section */}
-			<div class="text-center mb-8">
+			<div class="text-center mb-12 animate-fade-in">
 				<div
-					class="inline-flex items-center justify-center p-3 bg-indigo-50 rounded-2xl mb-4 shadow-sm"
+					class="inline-flex items-center justify-center p-4 bg-indigo-50 rounded-3xl mb-6 shadow-sm border border-indigo-100/50"
 				>
-					<img src="/favicon.svg" alt="Logo" class="w-8 h-8" />
+					<img src="/favicon.svg" alt="Logo" class="w-10 h-10" />
 				</div>
 				<h1
-					class="text-3xl font-bold text-zinc-900 tracking-tight sm:text-4xl mb-3"
+					class="text-4xl font-black text-zinc-900 tracking-tight sm:text-5xl mb-4"
 				>
-					epub2everything
+					epub2everything <span class="text-indigo-600">Suite</span>
 				</h1>
 				<p
-					class="text-base text-zinc-500 max-w-lg mx-auto leading-relaxed"
+					class="text-lg text-zinc-500 max-w-xl mx-auto leading-relaxed"
 				>
-					Convert your EPUB books into LLM-ready context chunks. <br
-						class="hidden sm:inline"
-					/>
-					<span class="text-indigo-600 font-medium"
-						>100% Client-side.</span
-					> Private & Secure.
+					A powerful, <span
+						class="text-zinc-900 border-b-2 border-indigo-200"
+						>client-side only</span
+					> toolkit for your EPUB library. No cloud. No limits. Just your
+					data.
 				</p>
 			</div>
 
-			{/* Main Application */}
-			<FileUploader />
+			{/* Tool Selector Grid */}
+			<div
+				class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto mb-12"
+			>
+				<button
+					data-tab="md"
+					class="tab-btn group relative flex flex-col items-start p-6 rounded-3xl bg-white border-2 border-indigo-600 shadow-xl shadow-indigo-100 transition-all hover:-translate-y-1"
+				>
+					<div
+						class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+					>
+						<svg
+							class="w-6 h-6"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							><path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v12a2 2 0 01-2 2z"
+							></path><path
+								d="M14 3v5h5"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"></path></svg
+						>
+					</div>
+					<h3 class="font-bold text-zinc-900 text-lg">Markdown</h3>
+					<p class="text-zinc-500 text-sm text-left">
+						LLM-ready text chunks with metadata.
+					</p>
+					<div
+						class="absolute top-4 right-4 text-indigo-600 opacity-100 active-dot"
+					>
+						<div
+							class="w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-indigo-100"
+						>
+						</div>
+					</div>
+				</button>
+
+				<button
+					data-tab="docx"
+					class="tab-btn group relative flex flex-col items-start p-6 rounded-3xl bg-white border-2 border-zinc-100 transition-all hover:bg-zinc-50 hover:border-blue-200 hover:-translate-y-1"
+				>
+					<div
+						class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+					>
+						<svg
+							class="w-6 h-6"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							><path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+							></path></svg
+						>
+					</div>
+					<h3 class="font-bold text-zinc-900 text-lg">Word (DOCX)</h3>
+					<p class="text-zinc-500 text-sm text-left">
+						Editable documents for formatting.
+					</p>
+					<div
+						class="absolute top-4 right-4 text-blue-600 opacity-0 active-dot"
+					>
+						<div
+							class="w-3 h-3 rounded-full bg-blue-600 ring-4 ring-blue-100"
+						>
+						</div>
+					</div>
+				</button>
+
+				<button
+					data-tab="pdf"
+					class="tab-btn group relative flex flex-col items-start p-6 rounded-3xl bg-white border-2 border-zinc-100 transition-all hover:bg-zinc-50 hover:border-emerald-200 hover:-translate-y-1"
+				>
+					<div
+						class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+					>
+						<svg
+							class="w-6 h-6"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							><path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+							></path></svg
+						>
+					</div>
+					<h3 class="font-bold text-zinc-900 text-lg">PDF Export</h3>
+					<p class="text-zinc-500 text-sm text-left">
+						Print-ready layout with page breaks.
+					</p>
+					<div
+						class="absolute top-4 right-4 text-emerald-600 opacity-0 active-dot"
+					>
+						<div
+							class="w-3 h-3 rounded-full bg-emerald-600 ring-4 ring-emerald-100"
+						>
+						</div>
+					</div>
+				</button>
+
+				<button
+					data-tab="gallery"
+					class="tab-btn group relative flex flex-col items-start p-6 rounded-3xl bg-white border-2 border-zinc-100 transition-all hover:bg-zinc-50 hover:border-amber-200 hover:-translate-y-1"
+				>
+					<div
+						class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+					>
+						<svg
+							class="w-6 h-6"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							><path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h14a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+							></path></svg
+						>
+					</div>
+					<h3 class="font-bold text-zinc-900 text-lg">
+						Image Extractor
+					</h3>
+					<p class="text-zinc-500 text-sm text-left">
+						Download all book covers and illustrations.
+					</p>
+					<div
+						class="absolute top-4 right-4 text-amber-600 opacity-0 active-dot"
+					>
+						<div
+							class="w-3 h-3 rounded-full bg-amber-600 ring-4 ring-amber-100"
+						>
+						</div>
+					</div>
+				</button>
+			</div>
+
+			{/* Tool Sections */}
+			<div
+				id="converter-panels"
+				class="relative max-w-3xl mx-auto min-h-[400px]"
+			>
+				<div data-panel="md" class="tab-panel animate-slide-up">
+					<MarkdownConverter />
+				</div>
+				<div
+					data-panel="docx"
+					class="tab-panel hidden animate-slide-up"
+				>
+					<DocxConverter />
+				</div>
+				<div data-panel="pdf" class="tab-panel hidden animate-slide-up">
+					<PdfConverter />
+				</div>
+				<div
+					data-panel="gallery"
+					class="tab-panel hidden animate-slide-up"
+				>
+					<GalleryExtractor />
+				</div>
+			</div>
+
+			<style is:global>
+				@keyframes fade-in {
+					from {
+						opacity: 0;
+					}
+					to {
+						opacity: 1;
+					}
+				}
+				@keyframes slide-up {
+					from {
+						opacity: 0;
+						transform: translateY(20px);
+					}
+					to {
+						opacity: 1;
+						transform: translateY(0);
+					}
+				}
+				.animate-fade-in {
+					animation: fade-in 0.6s ease-out forwards;
+				}
+				.animate-slide-up {
+					animation: slide-up 0.5s ease-out forwards;
+				}
+			</style>
+
+			<script>
+				const btns = document.querySelectorAll(".tab-btn");
+				const panels = document.querySelectorAll(".tab-panel");
+
+				const config = {
+					md: {
+						border: "border-indigo-600",
+						shadow: "shadow-indigo-100",
+					},
+					docx: {
+						border: "border-blue-600",
+						shadow: "shadow-blue-100",
+					},
+					pdf: {
+						border: "border-emerald-600",
+						shadow: "shadow-emerald-100",
+					},
+					gallery: {
+						border: "border-amber-600",
+						shadow: "shadow-amber-100",
+					},
+				};
+
+				btns.forEach((btn) => {
+					btn.addEventListener("click", () => {
+						const target = (btn as HTMLElement).dataset.tab as
+							| "md"
+							| "docx"
+							| "pdf"
+							| "gallery";
+
+						// Update buttons
+						btns.forEach((b) => {
+							const t = (b as HTMLElement).dataset
+								.tab as keyof typeof config;
+							b.className =
+								"tab-btn group relative flex flex-col items-start p-6 rounded-3xl bg-white border-2 border-zinc-100 transition-all hover:bg-zinc-50 hover:-translate-y-1";
+							b.querySelector(".active-dot")?.classList.add(
+								"opacity-0",
+							);
+							b.querySelector(".active-dot")?.classList.remove(
+								"opacity-100",
+							);
+						});
+
+						const c = config[target];
+						btn.className = `tab-btn group relative flex flex-col items-start p-6 rounded-3xl bg-white border-2 ${c.border} shadow-xl ${c.shadow} transition-all -translate-y-1`;
+						btn.querySelector(".active-dot")?.classList.remove(
+							"opacity-0",
+						);
+						btn.querySelector(".active-dot")?.classList.add(
+							"opacity-100",
+						);
+
+						// Update panels
+						panels.forEach((p) => p.classList.add("hidden"));
+						const activePanel = document.querySelector(
+							`[data-panel="${target}"]`,
+						);
+						if (activePanel) activePanel.classList.remove("hidden");
+					});
+				});
+			</script>
 
 			{/* Footer */}
 			<footer
