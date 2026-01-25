@@ -1,19 +1,20 @@
 import { asBlob } from 'html-docx-js-typescript';
-import DOMPurify from 'dompurify';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
-import { EpubParser } from '../epub/parser';
+import type { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
 import { DocxDocument, type DocxChapter } from '../../../components/templates/DocxDocument';
+import type { EpubConverter, ConversionResult } from '../../application/ConverterFactory';
+import { inlineImages, sanitizeHtml } from './utils';
 
-export class DocxConverterService {
+export class DocxConverter implements EpubConverter {
   async convert(
     parser: EpubParser,
     structure: EpubStructure,
     options: ConversionOptions,
     updateProgress: (val: number, text: string) => void
-  ): Promise<{ data: Blob; tokens: number }> {
+  ): Promise<ConversionResult> {
     const totalChapters = structure.spine.length;
     const chapters: DocxChapter[] = [];
 
@@ -24,29 +25,11 @@ export class DocxConverterService {
       const itemRef = structure.spine[i];
       try {
         const rawHtml = await parser.getChapterContent(itemRef.idref);
-        const cleanHtml = DOMPurify.sanitize(rawHtml, {
-          ADD_TAGS: ['link', 'style'],
-          ADD_ATTR: ['href', 'src']
-        });
+        const cleanHtml = sanitizeHtml(rawHtml);
         const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
 
         if (!options.removeImages) {
-          const images = doc.querySelectorAll('img');
-          const manifestItem = structure.manifest[itemRef.idref];
-          if (manifestItem) {
-            for (const img of images) {
-              const src = img.getAttribute('src');
-              if (src && !src.startsWith('http') && !src.startsWith('data:')) {
-                try {
-                  const fullPath = parser.resolveChapterResourcePath(manifestItem.href, src);
-                  const base64 = await parser.getFileAsBase64(fullPath);
-                  if (base64) img.setAttribute('src', base64);
-                } catch (e) {
-                  console.warn(`Failed image ${src}`, e);
-                }
-              }
-            }
-          }
+          await inlineImages(doc, parser, structure, itemRef.idref);
         } else {
           doc.querySelectorAll('img').forEach(img => {
             const alt = img.getAttribute('alt') || 'image';
@@ -80,6 +63,6 @@ export class DocxConverterService {
     const blob = await asBlob(fullHtml) as Blob;
     const textOnly = fullHtml.replace(/<[^>]*>/g, ' ');
 
-    return { data: blob, tokens: estimateTokens(textOnly) };
+    return { data: blob, tokens: estimateTokens(textOnly), extension: 'docx' };
   }
 }

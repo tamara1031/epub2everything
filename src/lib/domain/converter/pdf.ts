@@ -1,18 +1,19 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import DOMPurify from 'dompurify';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
-import { EpubParser } from '../epub/parser';
+import type { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
 import { PdfDocument, type PdfChapter } from '../../../components/templates/PdfDocument';
+import type { EpubConverter, ConversionResult } from '../../application/ConverterFactory';
+import { inlineImages, sanitizeHtml } from './utils';
 
-export class PdfConverterService {
+export class PdfConverter implements EpubConverter {
     async convert(
         parser: EpubParser,
         structure: EpubStructure,
         options: ConversionOptions,
         updateProgress: (val: number, text: string) => void
-    ): Promise<{ data: string; tokens: number }> {
+    ): Promise<ConversionResult> {
         const chapters: PdfChapter[] = [];
         const totalChapters = structure.spine.length;
 
@@ -23,27 +24,13 @@ export class PdfConverterService {
             const itemRef = structure.spine[i];
             try {
                 const rawHtml = await parser.getChapterContent(itemRef.idref);
-                const cleanHtml = DOMPurify.sanitize(rawHtml, {
-                    ADD_TAGS: ['link', 'style'],
-                    ADD_ATTR: ['href', 'src']
-                });
+                const cleanHtml = sanitizeHtml(rawHtml);
 
-                // Parse for image processing (Data Processing, not UI)
+                // Parse for image processing
                 const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
 
                 if (!options.removeImages) {
-                    const images = doc.querySelectorAll('img');
-                    const manifestItem = structure.manifest[itemRef.idref];
-                    if (manifestItem) {
-                        for (const img of images) {
-                            const src = img.getAttribute('src');
-                            if (src && !src.startsWith('http') && !src.startsWith('data:')) {
-                                const fullPath = parser.resolveChapterResourcePath(manifestItem.href, src);
-                                const base64 = await parser.getFileAsBase64(fullPath);
-                                if (base64) img.setAttribute('src', base64);
-                            }
-                        }
-                    }
+                    await inlineImages(doc, parser, structure, itemRef.idref);
                 } else {
                     doc.querySelectorAll('img').forEach(img => img.remove());
                 }
@@ -70,6 +57,10 @@ export class PdfConverterService {
         const fullHtml = render(element);
         const textOnly = fullHtml.replace(/<[^>]*>/g, '');
 
-        return { data: fullHtml, tokens: estimateTokens(textOnly) };
+        return {
+            data: fullHtml,
+            tokens: estimateTokens(textOnly),
+            extension: 'html'
+        };
     }
 }

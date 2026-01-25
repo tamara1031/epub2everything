@@ -1,8 +1,8 @@
-import { EpubParser } from '../domain/epub/parser';
+import type { EpubParser } from '../domain/epub/parser';
 import type { EpubStructure, ConversionOptions } from '../domain/epub/models';
-import { MarkdownConverterService } from '../domain/converter/markdown';
-import { DocxConverterService } from '../domain/converter/docx';
-import { PdfConverterService } from '../domain/converter/pdf';
+import { MarkdownConverter } from '../domain/converter/markdown';
+import { DocxConverter } from '../domain/converter/docx';
+import { PdfConverter } from '../domain/converter/pdf';
 import { GalleryExtractorService } from '../domain/converter/gallery';
 
 export interface ConversionResult {
@@ -20,34 +20,17 @@ export interface EpubConverter {
     ): Promise<ConversionResult>;
 }
 
-// Concrete Implementations
-export class MarkdownConverter implements EpubConverter {
-    private service = new MarkdownConverterService();
-    async convert(parser: EpubParser, structure: EpubStructure, options: ConversionOptions, updateProgress: any) {
-        const result = await this.service.convert(parser, structure, options, updateProgress);
-        return { ...result, extension: result.data instanceof Blob ? "zip" : "md" };
-    }
-}
+// Gallery wrapper to match interface (since it returns data slightly differently currently)
+// or ideally refactor gallery.ts too. For now let's wrap it to keep it simple or align it.
+// Actually gallery.ts is simple enough to refactor properly but let's just make a simple adapter
+// inside the factory or just use a wrapper class ONLY for gallery if needed.
+// Wait, the plan said "Remove wrappers". Let's check gallery.ts again.
+// It returns { data: {name, data}[], tokens: 0 }. 
+// We can just wrap it here inline or in the switch.
 
-export class DocxConverter implements EpubConverter {
-    private service = new DocxConverterService();
-    async convert(parser: EpubParser, structure: EpubStructure, options: ConversionOptions, updateProgress: any) {
-        const result = await this.service.convert(parser, structure, options, updateProgress);
-        return { ...result, extension: "docx" };
-    }
-}
-
-export class PdfConverter implements EpubConverter {
-    private service = new PdfConverterService();
-    async convert(parser: EpubParser, structure: EpubStructure, options: ConversionOptions, updateProgress: any) {
-        const result = await this.service.convert(parser, structure, options, updateProgress);
-        return { ...result, extension: "html" };
-    }
-}
-
-export class GalleryConverter implements EpubConverter {
+class GalleryAdapter implements EpubConverter {
     private service = new GalleryExtractorService();
-    async convert(parser: EpubParser, structure: EpubStructure, options: ConversionOptions, updateProgress: any) {
+    async convert(parser: EpubParser, structure: EpubStructure, options: ConversionOptions, updateProgress: any): Promise<ConversionResult> {
         const result = await this.service.extract(parser, structure, updateProgress);
         return { data: result.data, tokens: 0, extension: "zip" };
     }
@@ -60,7 +43,7 @@ export class ConverterFactory {
             case 'md': return new MarkdownConverter();
             case 'docx': return new DocxConverter();
             case 'pdf': return new PdfConverter();
-            case 'gallery': return new GalleryConverter();
+            case 'gallery': return new GalleryAdapter();
             default: throw new Error(`Unknown mode: ${mode}`);
         }
     }

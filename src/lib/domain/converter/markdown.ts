@@ -1,11 +1,12 @@
 import TurndownService from 'turndown';
-import DOMPurify from 'dompurify';
 import JSZip from 'jszip';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
-import { EpubParser } from '../epub/parser';
+import type { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
+import type { EpubConverter, ConversionResult } from '../../application/ConverterFactory';
+import { sanitizeHtml } from './utils';
 
-export class MarkdownConverterService {
+export class MarkdownConverter implements EpubConverter {
     private turndown: TurndownService;
 
     constructor() {
@@ -17,7 +18,7 @@ export class MarkdownConverterService {
         });
 
         this.turndown.addRule('strikethrough', {
-            filter: ['del', 's', 'strike'],
+            filter: ['del', 's', 'strike' as any],
             replacement: (content) => `~~${content}~~`
         });
     }
@@ -27,7 +28,7 @@ export class MarkdownConverterService {
         structure: EpubStructure,
         options: ConversionOptions,
         updateProgress: (val: number, text: string) => void
-    ): Promise<{ data: string | Blob; tokens: number }> {
+    ): Promise<ConversionResult> {
         const chunks: string[] = [];
         const totalChapters = structure.spine.length;
         const extractedImages = new Map<string, string>(); // Filename -> Base64
@@ -44,16 +45,15 @@ export class MarkdownConverterService {
             updateProgress(progressVal, `Converting chapter ${i + 1}/${totalChapters}`);
 
             try {
-                const rawHtml = await parser.getChapterContent(structure.spine[i].idref);
-                const cleanHtml = DOMPurify.sanitize(rawHtml, {
-                    ADD_TAGS: ['link', 'style'],
-                    ADD_ATTR: ['href', 'src']
-                });
+                const itemRef = structure.spine[i];
+                const rawHtml = await parser.getChapterContent(itemRef.idref);
+                const cleanHtml = sanitizeHtml(rawHtml);
                 const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
 
                 if (!options.removeImages && options.extractImages) {
                     const images = doc.querySelectorAll('img');
-                    const manifestItem = structure.manifest[structure.spine[i].idref];
+                    const manifestItem = structure.manifest[itemRef.idref];
+
                     if (manifestItem) {
                         for (const img of images) {
                             const src = img.getAttribute('src');
@@ -63,6 +63,7 @@ export class MarkdownConverterService {
                                     let filename = fullPath.split('/').pop() || 'image.png';
                                     filename = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
 
+                                    // Handle duplicate filenames
                                     if (imageCounts.has(filename)) {
                                         const count = imageCounts.get(filename)! + 1;
                                         imageCounts.set(filename, count);
@@ -110,9 +111,9 @@ export class MarkdownConverterService {
                 if (imgFolder && data) imgFolder.file(filename, data, { base64: true });
             });
             const blob = await zip.generateAsync({ type: "blob" });
-            return { data: blob, tokens: tokenCount };
+            return { data: blob, tokens: tokenCount, extension: 'zip' };
         }
 
-        return { data: fullText, tokens: tokenCount };
+        return { data: fullText, tokens: tokenCount, extension: 'md' };
     }
 }
