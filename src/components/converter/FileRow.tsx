@@ -1,6 +1,7 @@
 import { type FunctionalComponent } from 'preact';
 import { ConversionContext, type FileItem, type UploaderMode, filesStore } from '../../lib/stores/store';
 import JSZip from 'jszip';
+import { ImageGallery } from './ImageGallery';
 
 interface Props {
     item: FileItem;
@@ -125,6 +126,12 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode, color }) => {
                     </button>
                 </div>
             </div>
+
+            {/* TODO: Better way to handle this */}
+            {/* Gallery Preview */}
+            {mode === 'gallery' && isComplete && Array.isArray(item.result) && item.result.length > 0 && (
+                <ImageGallery images={item.result} color={color} />
+            )}
         </div>
     );
 };
