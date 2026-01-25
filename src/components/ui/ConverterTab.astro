@@ -101,12 +101,8 @@ const { mode, color, title, subtitle } = Astro.props;
             });
         }
 
-        disconnectedCallback() {
-            this.unsubscribe?.();
-        }
-
         private setupListeners() {
-            const dropZone = this.querySelector("#drop-zone");
+            const dropZone = this.querySelector("#drop-zone") as HTMLElement;
             const fileInput = this.querySelector(
                 "#file-input",
             ) as HTMLInputElement;
@@ -123,6 +119,39 @@ const { mode, color, title, subtitle } = Astro.props;
                 fileInput.value = "";
             });
 
+            // Local Drop
+            dropZone?.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropZone.classList.add("border-indigo-400", "bg-indigo-50/50");
+            });
+
+            dropZone?.addEventListener("dragleave", () => {
+                dropZone.classList.remove(
+                    "border-indigo-400",
+                    "bg-indigo-50/50",
+                );
+            });
+
+            dropZone?.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropZone.classList.remove(
+                    "border-indigo-400",
+                    "bg-indigo-50/50",
+                );
+                if (e.dataTransfer?.files) {
+                    ConversionContext.addFiles(
+                        this.mode,
+                        Array.from(e.dataTransfer.files),
+                    );
+                }
+            });
+
+            // Global Drop Overlay Listener
+            window.addEventListener(
+                "epub2everything:files-dropped",
+                this.handleGlobalDrop,
+            );
+
             btnClearAll?.addEventListener("click", () =>
                 ConversionContext.clearFiles(this.mode),
             );
@@ -131,6 +160,26 @@ const { mode, color, title, subtitle } = Astro.props;
                 ConversionContext.runConversion(this.mode, options);
             });
         }
+
+        disconnectedCallback() {
+            this.unsubscribe?.();
+            window.removeEventListener(
+                "epub2everything:files-dropped",
+                this.handleGlobalDrop,
+            );
+        }
+
+        private handleGlobalDrop = (e: any) => {
+            // Only add files if this tab is active
+            const active = document.querySelector(
+                `.tab-btn[data-tab="${this.mode}"]`,
+            );
+            const isTabActive = active?.classList.contains("shadow-xl"); // Check for active class indicator
+
+            if (isTabActive && e.detail && e.detail.files) {
+                ConversionContext.addFiles(this.mode, e.detail.files);
+            }
+        };
 
         private getOptions() {
             const removeImages = this.querySelector(
