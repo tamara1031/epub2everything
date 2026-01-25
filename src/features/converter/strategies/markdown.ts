@@ -1,9 +1,9 @@
 import TurndownService from 'turndown';
 import JSZip from 'jszip';
-import type { EpubStructure, ConversionOptions } from '../epub/models';
-import type { EpubParser } from '../epub/parser';
-import { estimateTokens } from '../epub/utils';
-import type { EpubConverter, ConversionResult } from '../../application/ConverterFactory';
+import type { EpubStructure, ConversionOptions } from '../lib/models';
+import type { EpubParser } from '../lib/parser';
+import { estimateTokens } from '../lib/utils';
+import type { EpubConverter, ConversionResult } from '../lib/models';
 import { sanitizeHtml } from './utils';
 
 export class MarkdownConverter implements EpubConverter {

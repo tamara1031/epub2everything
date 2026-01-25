@@ -11,7 +11,7 @@ const { id } = Astro.props;
 </tab-panel>
 
 <script>
-    import { activeTab } from "../../lib/application/ConversionContext";
+    import { activeTab } from "../../features/converter/stores/store";
 
     class TabPanel extends HTMLElement {
         private unsubscribe?: () => void;

@@ -1,5 +1,5 @@
-import type { EpubStructure } from '../epub/models';
-import { EpubParser } from '../epub/parser';
+import type { EpubStructure } from '../lib/models';
+import { EpubParser } from '../lib/parser';
 
 export class GalleryExtractorService {
     async extract(

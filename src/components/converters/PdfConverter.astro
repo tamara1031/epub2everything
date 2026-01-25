@@ -1,5 +1,9 @@
 ---
-import ConverterTab from "../ui/ConverterTab.astro";
+import ConverterTab from "../../features/converter/components/ConverterTab.astro";
+import { PdfConverter as PdfStrategy } from "../../features/converter/strategies/pdf";
+
+const converter = new PdfStrategy();
+const convertFunction = converter.convert.bind(converter);
 
 const options = [
     {
@@ -23,6 +27,7 @@ const options = [
     title="PDF Document"
     subtitle="Generate high-quality PDF for printing"
     options={options}
+    convertFunction={convertFunction}
 >
     <svg
         slot="icon"

@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
-import type { EpubStructure } from '../epub/models';
-import type { EpubParser } from '../epub/parser';
+import type { EpubStructure } from '../lib/models';
+import type { EpubParser } from '../lib/parser';
 
 /**
  * Standard sanitization config for all converters

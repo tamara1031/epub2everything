@@ -1,10 +1,10 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import type { EpubStructure, ConversionOptions } from '../epub/models';
-import type { EpubParser } from '../epub/parser';
-import { estimateTokens } from '../epub/utils';
+import type { EpubStructure, ConversionOptions } from '../lib/models';
+import type { EpubParser } from '../lib/parser';
+import { estimateTokens } from '../lib/utils';
 import { PdfDocument, type PdfChapter } from '../../../components/templates/PdfDocument';
-import type { EpubConverter, ConversionResult } from '../../application/ConverterFactory';
+import type { EpubConverter, ConversionResult } from '../lib/models';
 import { inlineImages, sanitizeHtml } from './utils';
 
 export class PdfConverter implements EpubConverter {

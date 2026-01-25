@@ -10,9 +10,10 @@ interface Props {
     title: string;
     subtitle: string;
     options?: OptionConfig[];
+    convertFunction: any; // Using any for simplicity in Astro prop, but strictly it's a function
 }
 
-const { mode, color, title, subtitle, options } = Astro.props;
+const { mode, color, title, subtitle, options, convertFunction } = Astro.props;
 ---
 
 <ConverterTabUI
@@ -22,6 +23,7 @@ const { mode, color, title, subtitle, options } = Astro.props;
     title={title}
     subtitle={subtitle}
     options={options}
+    convertFunction={convertFunction}
 >
     {/* Pass icon slot as children */}
     <slot name="icon" />

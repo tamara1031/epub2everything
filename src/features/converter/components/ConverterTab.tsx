@@ -1,13 +1,12 @@
 import { type FunctionalComponent, type ComponentChildren } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
-import type { ReadableAtom, MapStore } from 'nanostores';
-import { ConversionContext, filesStore, isProcessing, activeTab, type UploaderMode, type FileItem } from '../../lib/application/ConversionContext';
-import { ConversionService } from '../../lib/application/ConversionService';
+import { ConversionContext, filesStore, isProcessing, activeTab, type UploaderMode, type FileItem } from '../stores/store';
 import { DropZone } from './DropZone';
 import { OptionCard } from './OptionCard';
 import { FileList } from './FileList';
-import type { ConversionOptions } from '../../lib/domain/epub/models';
-import { useStore } from '../../lib/hooks/useStore';
+import type { ConversionOptions, EpubStructure, ConversionResult } from '../lib/models';
+import { EpubParser } from '../lib/parser';
+import { useStore } from '../../../lib/hooks/useStore';
 
 export interface OptionConfig {
     id: string;
@@ -23,6 +22,12 @@ interface Props {
     subtitle: string;
     options?: OptionConfig[];
     children?: ComponentChildren;
+    convertFunction: (
+        parser: EpubParser,
+        structure: EpubStructure,
+        options: ConversionOptions,
+        updateProgress: (val: number, text: string) => void
+    ) => Promise<ConversionResult>;
 }
 
 export const ConverterTab: FunctionalComponent<Props> = ({
@@ -31,7 +36,8 @@ export const ConverterTab: FunctionalComponent<Props> = ({
     title,
     subtitle,
     options = [],
-    children
+    children,
+    convertFunction
 }) => {
     const processing = useStore(isProcessing);
     const filesMap = useStore(filesStore);
@@ -66,20 +72,67 @@ export const ConverterTab: FunctionalComponent<Props> = ({
         ConversionContext.clearFiles(mode);
     };
 
-    const handleProcess = () => {
+    const handleProcess = async () => {
+        if (processing) return;
+        isProcessing.set(true);
+
         const conversionOptions: ConversionOptions = {
             removeImages: optionValues['removeImages'],
             skipLinks: optionValues['skipLinks'],
             extractImages: optionValues['extractImages'],
+            ...optionValues // Spread other options if any
         };
 
-        ConversionService.runConversion(mode, conversionOptions);
+        const currentFiles = filesStore.get()[mode];
+
+        for (const item of currentFiles) {
+            if (item.status === 'complete') continue;
+
+            const update = (updates: Partial<FileItem>) => {
+                const current = filesStore.get()[mode];
+                filesStore.setKey(mode, current.map(f => f.id === item.id ? { ...f, ...updates } : f));
+            };
+
+            try {
+                update({ status: 'parsing', progress: 5, progressText: 'Analyzing EPUB...' });
+
+                const parser = new EpubParser();
+                await parser.load(item.file);
+                const structure = parser.getStructure();
+                const cover = await parser.getCoverImage();
+
+                update({ cover: cover || undefined, status: 'converting', progress: 15 });
+
+                const result = await convertFunction(parser, structure, conversionOptions, (val: number, text: string) => {
+                    update({ progress: val, progressText: text });
+                });
+
+                update({
+                    status: 'complete',
+                    progress: 100,
+                    progressText: 'Done',
+                    result: result.data,
+                    tokenCount: result.tokens,
+                    extension: result.extension
+                });
+
+            } catch (e: any) {
+                console.error("Conversion failed", e);
+                update({
+                    status: 'error',
+                    progressText: 'Failed',
+                    error: e.message || 'Unknown error'
+                });
+            }
+        }
+
+        isProcessing.set(false);
     };
 
     const isComplete = files.length > 0 && files.every(f => f.status === 'complete');
 
     return (
-        <div className="block space-y-6 reveal converter-box">
+        <div className="block space-y-6 converter-box">
             <DropZone
                 title={title}
                 subtitle={subtitle}

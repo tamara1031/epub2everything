@@ -1,5 +1,5 @@
 import { type FunctionalComponent } from 'preact';
-import { ConversionContext, type FileItem, type UploaderMode, filesStore } from '../../lib/application/ConversionContext';
+import { ConversionContext, type FileItem, type UploaderMode, filesStore } from '../stores/store';
 import JSZip from 'jszip';
 
 interface Props {
@@ -105,8 +105,8 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode, color }) => {
                         <button
                             onClick={handleAction}
                             className={`p-2 rounded-lg transition-all ${mode === 'pdf' ? 'text-emerald-600' :
-                                    mode === 'gallery' ? 'text-amber-600' :
-                                        'text-indigo-600'
+                                mode === 'gallery' ? 'text-amber-600' :
+                                    'text-indigo-600'
                                 } hover:bg-zinc-100`}
                             title="Download"
                         >
