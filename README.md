@@ -1,46 +1,68 @@
-# Astro Starter Kit: Basics
+# epub2everything
 
-```sh
-npm create astro@latest -- --template basics
-```
+A privacy-focused, client-side tool to convert **EPUB** books into **LLM-ready context chunks** (Markdown or DOCX). Everything happens in your browser—no file uploads to external servers.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+![License](https://img.shields.io/github/license/tamara1031/epub2everything?style=flat-square)
+![GitHub Stars](https://img.shields.io/github/stars/tamara1031/epub2everything?style=flat-square)
 
-## 🚀 Project Structure
+## Features
 
-Inside of your Astro project, you'll see the following folders and files:
+-   **100% Client-Side**: Files are processed locally in your browser using JavaScript. No data ever leaves your device.
+-   **Multi-File Upload**: Drag and drop multiple EPUBs at once.
+-   **LLM-Ready Output**: optimised for feeding into Large Language Models (LLMs) like Claude, ChatGPT, or Gemini.
+-   **Image & Link Stripping**: Options to remove images and links to save tokens and reduce noise.
+-   **Token Estimation**: Real-time estimate of token count for generated content.
+-   **Export Formats**: Support for **Markdown** (.md) and **Microsoft Word** (.docx).
+-   **Modern UI**: Beautiful, "Neo-Minimalism" inspired interface.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+## Quick Start
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+### 🐳 Using Docker (Recommended)
 
-## 🧞 Commands
+You can run `epub2everything` locally using Docker, which ensures a consistent environment.
 
-All commands are run from the root of the project, from a terminal:
+1.  Clone the repository:
+    ```bash
+    git clone https://github.com/tamara1031/epub2everything.git
+    cd epub2everything
+    ```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+2.  Start the container:
+    ```bash
+    docker-compose up -d
+    ```
 
-## 👀 Want to learn more?
+3.  Open your browser and visit:
+    http://localhost:8080
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+### 💻 Local Development
+
+If you prefer to run it without Docker or want to contribute:
+
+1.  **Install Dependencies**:
+    ```bash
+    npm install
+    ```
+
+2.  **Start Development Server**:
+    ```bash
+    npm run dev
+    ```
+    Visit `http://localhost:4321`.
+
+3.  **Build for Production**:
+    ```bash
+    npm run build
+    ```
+
+## Tech Stack
+
+-   **Framework**: [Astro](https://astro.build/) (v5)
+-   **Styling**: [Tailwind CSS](https://tailwindcss.com/) (v4)
+-   **Logic**: Vanilla TypeScript (No React dependency!)
+-   **EPUB Parsing**: [JSZip](https://stuk.github.io/jszip/) + DOMParser
+-   **Conversion**: [Turndown](https://github.com/mixmark-io/turndown) (HTML to MD), [html-docx-js](https://github.com/evidenceprime/html-docx-js)
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for details.
