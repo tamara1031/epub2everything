@@ -61,7 +61,7 @@ export const processDocx = async (
     const totalChapters = structure.spine.length;
     let fullHtml = '';
 
-    // メタデータ部分
+    // Metadata section
     fullHtml += `<h1>${structure.metadata.title || 'Untitled'}</h1>`;
     if (structure.metadata.creator) fullHtml += `<p><strong>Author:</strong> ${structure.metadata.creator}</p>`;
     fullHtml += '<hr/>';
@@ -72,14 +72,14 @@ export const processDocx = async (
 
         const itemRef = structure.spine[i];
         try {
-            // HTML取得
+            // Fetch HTML
             const rawHtml = await parser.getChapterContent(itemRef.idref);
 
-            // ★サニタイズ (DOMPurifyを通す)
-            // 画像処理のために一旦DOMにするが、その前に危険なタグを消しておく
+            // Sanitize (using DOMPurify)
+            // We parse into DOM for image processing, but clean dangerous tags first.
             const cleanHtml = DOMPurify.sanitize(rawHtml, {
-                // 画像タグやスタイルは残したいので許可リストを調整しても良いが
-                // デフォルトでもscript等は消えるので一旦このまま
+                // We want to keep image tags and styles,
+                // DOMPurify removes scripts by default.
                 ADD_TAGS: ['link', 'style'],
                 ADD_ATTR: ['href', 'src']
             });
@@ -95,15 +95,15 @@ export const processDocx = async (
                         const src = img.getAttribute('src');
                         if (src && !src.startsWith('http') && !src.startsWith('data:')) {
                             try {
-                                // 1. チャプターファイル基準でパスを解決（ZIPルートからのパスにする）
+                                // 1. Resolve path based on chapter file to get path from ZIP root
                                 const fullPath = parser.resolveChapterResourcePath(manifestItem.href, src);
-                                // 2. そのパスを使ってバイナリを取得（パス解決なしで直接取得）
+                                // 2. Fetch binary using that path (without re-resolving)
                                 const base64 = await parser.getFileAsBase64(fullPath);
 
                                 if (base64) {
                                     img.setAttribute('src', base64);
                                 } else {
-                                    // 画像が見つからない場合はalt表示などを検討してもよい
+                                    // Consider showing alt text if image not found
                                     console.warn(`Image not found: ${fullPath}`);
                                 }
                             } catch (e) {
@@ -113,7 +113,7 @@ export const processDocx = async (
                     }
                 }
             } else {
-                // 画像削除オプション有効時
+                // Option to remove images enabled
                 doc.querySelectorAll('img').forEach(img => {
                     const alt = img.getAttribute('alt') || 'image';
                     const span = document.createElement('span');
@@ -123,7 +123,7 @@ export const processDocx = async (
                 });
             }
 
-            // bodyの中身だけを取り出す
+            // Extract body content only
             fullHtml += doc.body.innerHTML;
             fullHtml += '<br style="page-break-after: always;" />';
 

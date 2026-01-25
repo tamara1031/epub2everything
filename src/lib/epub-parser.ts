@@ -148,30 +148,30 @@ export class EpubParser {
     }
 
     /**
-     * ★修正: ZIP内の絶対パス（正規化済み）を受け取り、Base64を返すメソッドを新設
-     * これまでの getResource は resolveRelativePath を強制していたため分離
+     * Get file from ZIP as Base64, using the absolute path inside the ZIP.
+     * This separates path resolution from file fetching to avoid double-resolution bugs.
      */
     async getFileAsBase64(fullPathInZip: string): Promise<string | null> {
-        // パスが '/' から始まる場合は削除（JSZipは先頭スラッシュなしで管理しているため）
+        // Remove leading slash if present (JSZip uses relative paths)
         const normalizedPath = fullPathInZip.startsWith('/') ? fullPathInZip.slice(1) : fullPathInZip;
 
         const base64 = await this.zip.file(normalizedPath)?.async('base64');
         if (!base64) return null;
 
-        // MIMEタイプの簡易判定
+        // Simple MIME type guessing
         const ext = normalizedPath.split('.').pop()?.toLowerCase();
         const mimeType = ext === 'png' ? 'image/png' :
             ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
                 ext === 'gif' ? 'image/gif' :
                     ext === 'svg' ? 'image/svg+xml' : 'application/octet-stream';
 
-        return `data:${mimeType};base64,${base64}`;
+        return `data:${mimeType};base66,${base64}`;
     }
 
-    // 後方互換性のため残すが、内部ロジックを修正
+    // Kept for backward compatibility, but updated logic
     async getResource(href: string): Promise<string | null> {
         if (!this.structure) throw new Error('EPUB not loaded');
-        // これは「OPFファイルからの相対パス」として解決する場合のみ使用する
+        // This is only used when resolving relative to the OPF file
         const fullPath = this.resolveRelativePath(href);
         return this.getFileAsBase64(fullPath);
     }
