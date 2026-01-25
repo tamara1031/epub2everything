@@ -1,4 +1,4 @@
-import { atom, map } from 'nanostores';
+import { atom } from 'nanostores';
 
 export type UploaderMode = 'md' | 'docx' | 'pdf' | 'gallery';
 export type ConverterStatus = 'idle' | 'parsing' | 'converting' | 'complete' | 'error';
@@ -16,11 +16,6 @@ export interface FileItem {
     extension?: string;
 }
 
-export interface Context {
-    activeTab: typeof activeTab;
-    files: typeof filesStore;
-    isProcessing: typeof isProcessing;
-}
 
 // Global Reactive State
 export const activeTab = atom<UploaderMode>('md');
