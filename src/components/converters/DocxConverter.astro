@@ -127,8 +127,8 @@
 </div>
 
 <script>
-    import { processDocx } from "../../lib/conversion-logic";
-    import { setupGenericUploader } from "../../lib/uploader-utils";
+    import { processDocx } from "../../lib/application/conversion";
+    import { setupGenericUploader } from "../../lib/infrastructure/ui/orchestrator";
 
     const container = document.querySelector(
         '[data-mode="docx"]',

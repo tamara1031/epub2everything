@@ -126,8 +126,8 @@
 </div>
 
 <script>
-    import { processPdf } from "../../lib/conversion-logic";
-    import { setupGenericUploader } from "../../lib/uploader-utils";
+    import { processPdf } from "../../lib/application/conversion";
+    import { setupGenericUploader } from "../../lib/infrastructure/ui/orchestrator";
 
     const container = document.querySelector(
         '[data-mode="pdf"]',

@@ -132,12 +132,12 @@ import CoverIcon from "../common/CoverIcon.astro";
 </div>
 
 <script>
-    import { EpubParser } from "../../lib/epub-parser";
+    import { EpubParser } from "../../lib/domain/epub/parser";
     import {
         processMarkdown,
         estimateTokens,
-    } from "../../lib/conversion-logic";
-    import { setupGenericUploader } from "../../lib/uploader-utils";
+    } from "../../lib/application/conversion";
+    import { setupGenericUploader } from "../../lib/infrastructure/ui/orchestrator";
 
     const container = document.querySelector(
         '[data-mode="markdown"]',

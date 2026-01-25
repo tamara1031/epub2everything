@@ -1,5 +1,6 @@
-import type { EpubStructure, ConversionOptions } from './epub-types';
-import { EpubParser } from './epub-parser';
+import type { EpubStructure, ConversionOptions } from '../../domain/epub/models';
+import { EpubParser } from '../../domain/epub/parser';
+import JSZip from 'jszip';
 
 export type UploaderMode = 'markdown' | 'docx' | 'pdf' | 'gallery';
 
@@ -9,7 +10,7 @@ export interface FileItem {
     status: "idle" | "parsing" | "converting" | "complete" | "error";
     progress: number;
     progressText: string;
-    result?: string | Blob;
+    result?: any;
     tokenCount?: number;
     error?: string;
     cover?: string;
@@ -25,7 +26,7 @@ export function setupGenericUploader(
         structure: EpubStructure,
         options: ConversionOptions,
         updateProgress: (val: number, text: string) => void
-    ) => Promise<{ data: string | Blob, tokens: number, extension: string }>
+    ) => Promise<{ data: any, tokens: number, extension: string }>
 ) {
     let files: FileItem[] = [];
     let isProcessing = false;
@@ -63,7 +64,7 @@ export function setupGenericUploader(
         fileListEl.innerHTML = '';
         files.forEach(item => {
             const div = document.createElement('div');
-            div.className = "p-4 flex items-center gap-4 transition-all hover:bg-zinc-50/50";
+            div.className = "p-4 flex flex-col gap-4 transition-all hover:bg-zinc-50/50";
 
             const isComplete = item.status === 'complete';
             const isError = item.status === 'error';
@@ -80,34 +81,54 @@ export function setupGenericUploader(
                 </div>`;
             }
 
-            // Action Button (Print for PDF, Download/ZIP for others)
+            // Action Button
             let actionBtn = '';
             if (isComplete) {
                 if (item.mode === 'pdf') {
                     actionBtn = `<button class="btn-action p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all" data-id="${item.id}" title="Print PDF"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg></button>`;
-                } else if (item.mode === 'gallery' || item.extension === 'zip') {
-                    actionBtn = `<button class="btn-action p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-all" data-id="${item.id}" title="Download ZIP"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button>`;
+                } else if (item.mode === 'gallery') {
+                    actionBtn = `<button class="btn-action p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-all" data-id="${item.id}" title="Download All as ZIP"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button>`;
                 } else {
                     actionBtn = `<button class="btn-action p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all" data-id="${item.id}" title="Download"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg></button>`;
                 }
             }
 
+            // Gallery Preview Grid
+            let galleryHtml = '';
+            if (isComplete && item.mode === 'gallery' && Array.isArray(item.result)) {
+                galleryHtml = `
+                    <div class="mt-4 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
+                        ${item.result.map((img: any, idx: number) => `
+                            <div class="group relative aspect-square rounded-lg bg-zinc-100 overflow-hidden border border-zinc-200">
+                                <img src="${img.data}" class="w-full h-full object-cover" />
+                                <button class="btn-download-img absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity" data-id="${item.id}" data-idx="${idx}">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
             div.innerHTML = `
-                ${iconHtml}
-                <div class="flex-1 min-w-0">
-                    <div class="flex justify-between mb-1">
-                        <span class="text-sm font-semibold text-zinc-900 truncate pr-2">${item.file.name}</span>
-                        ${item.tokenCount ? `<span class="text-[10px] font-mono text-zinc-400">~${Math.ceil(item.tokenCount / 1000)}k tokens</span>` : ''}
+                <div class="flex items-center gap-4">
+                    ${iconHtml}
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm font-semibold text-zinc-900 truncate pr-2">${item.file.name}</span>
+                            ${item.tokenCount ? `<span class="text-[10px] font-mono text-zinc-400">~${Math.ceil(item.tokenCount / 1000)}k tokens</span>` : ''}
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            ${isProcessingItem ? `<div class="w-full h-1 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${item.progress}%"></div></div>` : ''}
+                            <span class="text-[10px] uppercase font-bold tracking-tight ${isError ? 'text-rose-500' : isComplete ? 'text-emerald-500' : 'text-zinc-400'}">${item.progressText}</span>
+                        </div>
                     </div>
-                    <div class="flex flex-col gap-1">
-                        ${isProcessingItem ? `<div class="w-full h-1 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 transition-all duration-300" style="width: ${item.progress}%"></div></div>` : ''}
-                        <span class="text-[10px] uppercase font-bold tracking-tight ${isError ? 'text-rose-500' : isComplete ? 'text-emerald-500' : 'text-zinc-400'}">${item.progressText}</span>
+                    <div class="flex items-center gap-2">
+                        ${actionBtn}
+                        <button class="btn-remove p-2 text-zinc-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" data-id="${item.id}" ${isProcessing ? 'disabled' : ''}><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    ${actionBtn}
-                    <button class="btn-remove p-2 text-zinc-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition-all" data-id="${item.id}" ${isProcessing ? 'disabled' : ''}><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
-                </div>
+                ${galleryHtml}
             `;
 
             fileListEl.appendChild(div);
@@ -130,11 +151,31 @@ export function setupGenericUploader(
             });
         });
 
+        fileListEl.querySelectorAll('.btn-download-img').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = (e.currentTarget as HTMLElement).dataset.id;
+                const idx = parseInt((e.currentTarget as HTMLElement).dataset.idx || '0');
+                const file = files.find(f => f.id === id);
+                if (file && Array.isArray(file.result)) {
+                    handleDownloadIndividual(file.result[idx]);
+                }
+            });
+        });
+
         btnProcessAll.disabled = isProcessing || files.length === 0 || files.every(f => f.status === 'complete');
         btnProcessAll.textContent = isProcessing ? 'Processing...' : `Process ${files.length} Files`;
     };
 
-    const handleAction = (item: FileItem) => {
+    const handleDownloadIndividual = (img: { name: string, data: string }) => {
+        const a = document.createElement('a');
+        a.href = img.data;
+        a.download = img.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    };
+
+    const handleAction = async (item: FileItem) => {
         if (!item.result) return;
 
         if (item.mode === 'pdf') {
@@ -146,6 +187,24 @@ export function setupGenericUploader(
                     printWindow.print();
                 };
             }
+            return;
+        }
+
+        if (item.mode === 'gallery' && Array.isArray(item.result)) {
+            const zip = new JSZip();
+            item.result.forEach(img => {
+                const base64Data = img.data.split(',')[1];
+                zip.file(img.name, base64Data, { base64: true });
+            });
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${item.file.name.replace(/\.epub$/i, '')}_gallery.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
             return;
         }
 

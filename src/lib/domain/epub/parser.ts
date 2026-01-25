@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import type { EpubStructure, EpubManifestItem, EpubSpineItem } from './epub-types';
+import type { EpubStructure, EpubManifestItem, EpubSpineItem } from './models';
 
 export class EpubParser {
     private zip: JSZip;
