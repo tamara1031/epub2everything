@@ -63,6 +63,16 @@ If you prefer to run it without Docker or want to contribute:
 -   **EPUB Parsing**: [JSZip](https://stuk.github.io/jszip/) + DOMParser
 -   **Conversion**: [Turndown](https://github.com/mixmark-io/turndown) (HTML to MD), [html-docx-js](https://github.com/evidenceprime/html-docx-js)
 
+## Legal Disclaimer
+
+This tool does **NOT** provide any functionality to bypass or remove Digital Rights Management (DRM) protection from eBooks. It is intended strictly for converting DRM-free EPUB files (e.g., self-authored content, public domain works, or DRM-free purchases).
+
+**Important:**
+- Do not use this tool for files that are protected by DRM (e.g., most books from Kindle, Kobo, etc.).
+- Using this tool for copyright infringement is strictly prohibited.
+- Please ensure you comply with all applicable laws regarding the use of this tool.
+- The author of this tool is not responsible for any legal consequences arising from the misuse of this tool.
+
 ## License
 
 MIT License. See [LICENSE](LICENSE) for details.
