@@ -1,5 +1,6 @@
 import { EpubParser } from './epub-parser';
 import { MarkdownConverter } from './markdown-converter';
+import DOMPurify from 'dompurify';
 import { DocxConverter } from './docx-converter';
 import type { EpubStructure } from './epub-types';
 
@@ -60,6 +61,7 @@ export const processDocx = async (
     const totalChapters = structure.spine.length;
     let fullHtml = '';
 
+    // メタデータ部分
     fullHtml += `<h1>${structure.metadata.title || 'Untitled'}</h1>`;
     if (structure.metadata.creator) fullHtml += `<p><strong>Author:</strong> ${structure.metadata.creator}</p>`;
     fullHtml += '<hr/>';
@@ -70,10 +72,21 @@ export const processDocx = async (
 
         const itemRef = structure.spine[i];
         try {
-            let html = await parser.getChapterContent(itemRef.idref);
+            // HTML取得
+            const rawHtml = await parser.getChapterContent(itemRef.idref);
+
+            // ★サニタイズ (DOMPurifyを通す)
+            // 画像処理のために一旦DOMにするが、その前に危険なタグを消しておく
+            const cleanHtml = DOMPurify.sanitize(rawHtml, {
+                // 画像タグやスタイルは残したいので許可リストを調整しても良いが
+                // デフォルトでもscript等は消えるので一旦このまま
+                ADD_TAGS: ['link', 'style'],
+                ADD_ATTR: ['href', 'src']
+            });
+
+            const doc = new DOMParser().parseFromString(cleanHtml, 'text/html');
 
             if (!options.removeImages) {
-                const doc = new DOMParser().parseFromString(html, 'text/html');
                 const images = doc.querySelectorAll('img');
                 const manifestItem = structure.manifest[itemRef.idref];
 
@@ -82,18 +95,41 @@ export const processDocx = async (
                         const src = img.getAttribute('src');
                         if (src && !src.startsWith('http') && !src.startsWith('data:')) {
                             try {
+                                // 1. チャプターファイル基準でパスを解決（ZIPルートからのパスにする）
                                 const fullPath = parser.resolveChapterResourcePath(manifestItem.href, src);
-                                const base64 = await parser.getResource(fullPath);
-                                if (base64) img.setAttribute('src', base64);
-                            } catch (e) { }
+                                // 2. そのパスを使ってバイナリを取得（パス解決なしで直接取得）
+                                const base64 = await parser.getFileAsBase64(fullPath);
+
+                                if (base64) {
+                                    img.setAttribute('src', base64);
+                                } else {
+                                    // 画像が見つからない場合はalt表示などを検討してもよい
+                                    console.warn(`Image not found: ${fullPath}`);
+                                }
+                            } catch (e) {
+                                console.warn(`Failed to process image ${src}`, e);
+                            }
                         }
                     }
-                    html = doc.body.innerHTML;
                 }
+            } else {
+                // 画像削除オプション有効時
+                doc.querySelectorAll('img').forEach(img => {
+                    const alt = img.getAttribute('alt') || 'image';
+                    const span = document.createElement('span');
+                    span.textContent = `[Image: ${alt}]`;
+                    span.style.color = '#888';
+                    img.replaceWith(span);
+                });
             }
-            fullHtml += html;
+
+            // bodyの中身だけを取り出す
+            fullHtml += doc.body.innerHTML;
             fullHtml += '<br style="page-break-after: always;" />';
-        } catch (err) { }
+
+        } catch (err) {
+            console.error(`Error processing chapter ${i}`, err);
+        }
         await new Promise(r => setTimeout(r, 0));
     }
 

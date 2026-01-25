@@ -147,21 +147,32 @@ export class EpubParser {
         return this.resolvePath(fullChapterPath, resourceUrl);
     }
 
-    async getResource(href: string): Promise<string | null> {
-        if (!this.structure) throw new Error('EPUB not loaded');
+    /**
+     * ★修正: ZIP内の絶対パス（正規化済み）を受け取り、Base64を返すメソッドを新設
+     * これまでの getResource は resolveRelativePath を強制していたため分離
+     */
+    async getFileAsBase64(fullPathInZip: string): Promise<string | null> {
+        // パスが '/' から始まる場合は削除（JSZipは先頭スラッシュなしで管理しているため）
+        const normalizedPath = fullPathInZip.startsWith('/') ? fullPathInZip.slice(1) : fullPathInZip;
 
-        const fullPath = this.resolveRelativePath(href);
-        const base64 = await this.zip.file(fullPath)?.async('base64');
-
+        const base64 = await this.zip.file(normalizedPath)?.async('base64');
         if (!base64) return null;
 
-        // simple mime type guessing
-        const ext = fullPath.split('.').pop()?.toLowerCase();
+        // MIMEタイプの簡易判定
+        const ext = normalizedPath.split('.').pop()?.toLowerCase();
         const mimeType = ext === 'png' ? 'image/png' :
             ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' :
                 ext === 'gif' ? 'image/gif' :
                     ext === 'svg' ? 'image/svg+xml' : 'application/octet-stream';
 
         return `data:${mimeType};base64,${base64}`;
+    }
+
+    // 後方互換性のため残すが、内部ロジックを修正
+    async getResource(href: string): Promise<string | null> {
+        if (!this.structure) throw new Error('EPUB not loaded');
+        // これは「OPFファイルからの相対パス」として解決する場合のみ使用する
+        const fullPath = this.resolveRelativePath(href);
+        return this.getFileAsBase64(fullPath);
     }
 }
