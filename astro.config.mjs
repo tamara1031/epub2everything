@@ -12,6 +12,12 @@ export default defineConfig({
   vite: {
     plugins: [
       tailwindcss(),
+      {
+        name: 'disable-rocket-loader',
+        transformIndexHtml(html) {
+          return html.replace(/<script /g, '<script data-cfasync="false" ');
+        }
+      },
       VitePWA({
         registerType: 'autoUpdate',
         manifest: {
