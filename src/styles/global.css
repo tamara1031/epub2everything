@@ -4,58 +4,44 @@
 @theme {
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    --color-glass-white: rgba(255, 255, 255, 0.4);
-    --color-glass-border: rgba(255, 255, 255, 0.2);
+    --color-background: #f8fafc;
+    --color-surface: #ffffff;
+    --color-border-subtle: rgba(0, 0, 0, 0.05);
+
+    --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
 @layer base {
     body {
-        @apply bg-[#fdfdfd] text-zinc-900 antialiased;
+        @apply bg-background text-zinc-900 antialiased overflow-hidden;
         font-family: var(--font-sans);
-    }
-
-    /* Modern Minimal Scrollbar */
-    ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-        @apply bg-transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        @apply bg-zinc-200 rounded-full hover:bg-zinc-300 transition-colors;
     }
 }
 
 @layer utilities {
     .glass {
-        @apply backdrop-blur-md bg-white/40 border border-white/20 shadow-sm;
+        @apply backdrop-blur-xl bg-white/70 border border-white/40 shadow-glass;
     }
 
     .glass-card {
-        @apply bg-white border border-zinc-100 shadow-sm hover:shadow-md transition-all duration-300;
-    }
-
-    .glass-dark {
-        @apply backdrop-blur-md bg-zinc-900/60 border border-white/5 shadow-xl;
-    }
-
-    /* Animations */
-    .converter-box {
-        opacity: 0;
-        transform: translateY(8px);
-        transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .converter-box.reveal {
-        opacity: 1;
-        transform: translateY(0);
+        @apply bg-white/80 backdrop-blur-md border border-white/50 shadow-sm hover:shadow-md transition-all duration-500;
     }
 
     .text-gradient {
-        @apply bg-clip-text text-transparent bg-gradient-to-br from-zinc-800 via-zinc-900 to-zinc-600;
+        @apply bg-clip-text text-transparent bg-gradient-to-br from-zinc-800 via-zinc-950 to-zinc-500;
+    }
+
+    .app-container {
+        @apply flex flex-col h-screen max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
     }
 
     .active-outline {

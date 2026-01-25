@@ -46,7 +46,7 @@ export const DropZone: FunctionalComponent<Props> = ({
 
     return (
         <label
-            className="border-2 border-dashed border-zinc-100 rounded-3xl p-8 sm:p-14 text-center transition-all duration-300 cursor-pointer relative group bg-white hover:border-zinc-300 hover:bg-zinc-50/50 block"
+            className="border-2 border-dashed border-zinc-100 rounded-2xl p-6 sm:p-10 text-center transition-all duration-500 cursor-pointer relative group bg-white/50 hover:border-zinc-300 hover:bg-white/80 hover:shadow-xl hover:shadow-zinc-200/50 block"
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -59,14 +59,14 @@ export const DropZone: FunctionalComponent<Props> = ({
                 onChange={handleChange}
             />
             <div className="space-y-4 pointer-events-none">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-zinc-50 flex items-center justify-center transition-all group-hover:scale-110 group-hover:rotate-2 group-hover:bg-white group-hover:shadow-sm">
+                <div className="w-12 h-12 mx-auto rounded-xl bg-zinc-50 border border-zinc-100 flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:bg-white group-hover:shadow-sm">
                     {children}
                 </div>
                 <div className="max-w-xs mx-auto">
-                    <p className="text-xl font-semibold text-zinc-900 tracking-tight">
+                    <p className="text-lg font-bold text-zinc-900 tracking-tight">
                         {title}
                     </p>
-                    <p className="text-sm text-zinc-400 mt-2 font-medium leading-relaxed">
+                    <p className="text-[13px] text-zinc-400 mt-1 font-medium leading-relaxed">
                         {subtitle}
                     </p>
                 </div>

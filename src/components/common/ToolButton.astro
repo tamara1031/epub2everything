@@ -32,18 +32,20 @@ const c = colorMap[color];
 
 <tab-button
     data-tab={id}
-    data-color={color}
-    class="group cursor-pointer flex items-center gap-2 sm:gap-3 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full border-2 transition-all duration-300 border-transparent hover:bg-zinc-50"
+    class="group cursor-pointer flex items-center gap-3 px-5 py-3 rounded-2xl border transition-all duration-300 border-transparent hover:bg-white hover:shadow-sm"
 >
     <div
-        class=`flex-shrink-0 flex items-center justify-center transition-transform group-hover:scale-110`
+        class="w-9 h-9 flex-shrink-0 flex items-center justify-center rounded-xl bg-zinc-50 border border-zinc-100 transition-all duration-300 group-hover:scale-110"
     >
         <slot />
     </div>
-    <div class="flex-1 text-left">
-        <h3 class="font-semibold text-zinc-900 text-sm leading-tight">
+    <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-zinc-900 text-sm tracking-tight truncate">
             {title}
         </h3>
+        <p class="text-[11px] text-zinc-400 font-medium truncate">
+            {description}
+        </p>
     </div>
 </tab-button>
 
@@ -58,40 +60,46 @@ const c = colorMap[color];
 
             this.unsubscribe = activeTab.subscribe((mode) => {
                 const isActive = mode === id;
+                const iconContainer = this.querySelector("div:first-child");
+                const title = this.querySelector("h3");
+                const description = this.querySelector("p");
+                const svg = this.querySelector("svg");
 
                 if (isActive) {
                     this.classList.add(
-                        "bg-zinc-900",
-                        "hover:bg-zinc-800",
-                        "border-zinc-900",
+                        "bg-white",
+                        "shadow-md",
+                        "border-zinc-200/50",
                     );
                     this.classList.remove(
-                        "hover:bg-zinc-50",
                         "border-transparent",
+                        "hover:bg-white",
                     );
 
-                    const text = this.querySelector("h3");
-                    if (text)
-                        text.classList.replace("text-zinc-900", "text-white");
-
-                    const svg = this.querySelector("svg");
+                    if (iconContainer)
+                        iconContainer.classList.replace(
+                            "bg-zinc-50",
+                            "bg-zinc-900",
+                        );
+                    if (title)
+                        title.classList.replace(
+                            "text-zinc-900",
+                            "text-zinc-900",
+                        ); // Keep dark
                     if (svg) svg.classList.add("text-white");
                 } else {
                     this.classList.remove(
-                        "bg-zinc-900",
-                        "hover:bg-zinc-800",
-                        "border-zinc-900",
+                        "bg-white",
+                        "shadow-md",
+                        "border-zinc-200/50",
                     );
-                    this.classList.add(
-                        "hover:bg-zinc-50",
-                        "border-transparent",
-                    );
+                    this.classList.add("border-transparent", "hover:bg-white");
 
-                    const text = this.querySelector("h3");
-                    if (text)
-                        text.classList.replace("text-white", "text-zinc-900");
-
-                    const svg = this.querySelector("svg");
+                    if (iconContainer)
+                        iconContainer.classList.replace(
+                            "bg-zinc-900",
+                            "bg-zinc-50",
+                        );
                     if (svg) svg.classList.remove("text-white");
                 }
             });
