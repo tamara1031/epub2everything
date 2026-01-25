@@ -1,27 +1,35 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import FileUploader from "../components/FileUploader";
+import GitHubButton from "../components/GitHubButton";
 ---
 
 <Layout>
 	<main
-		class="min-h-screen py-16 px-4 sm:px-6 lg:px-8 selection:bg-indigo-100 selection:text-indigo-900"
+		class="min-h-screen py-8 px-4 sm:px-6 lg:px-8 selection:bg-indigo-100 selection:text-indigo-900 flex flex-col justify-center"
 	>
-		<div class="max-w-3xl mx-auto">
+		<div class="max-w-3xl mx-auto w-full">
+			{/* Header / Actions - Sticky/Fixed */}
+			<div
+				class="absolute top-4 right-4 sm:fixed sm:top-6 sm:right-6 z-50"
+			>
+				<GitHubButton client:load />
+			</div>
+
 			{/* Hero Section */}
-			<div class="text-center mb-12">
+			<div class="text-center mb-8">
 				<div
-					class="inline-flex items-center justify-center p-3 bg-indigo-50 rounded-2xl mb-6 shadow-sm"
+					class="inline-flex items-center justify-center p-3 bg-indigo-50 rounded-2xl mb-4 shadow-sm"
 				>
-					<img src="/favicon.svg" alt="Logo" class="w-10 h-10" />
+					<img src="/favicon.svg" alt="Logo" class="w-8 h-8" />
 				</div>
 				<h1
-					class="text-4xl font-bold text-zinc-900 tracking-tight sm:text-5xl mb-4"
+					class="text-3xl font-bold text-zinc-900 tracking-tight sm:text-4xl mb-3"
 				>
 					epub2everything
 				</h1>
 				<p
-					class="text-lg text-zinc-500 max-w-lg mx-auto leading-relaxed"
+					class="text-base text-zinc-500 max-w-lg mx-auto leading-relaxed"
 				>
 					Convert your EPUB books into LLM-ready context chunks. <br
 						class="hidden sm:inline"
@@ -37,7 +45,7 @@ import FileUploader from "../components/FileUploader";
 
 			{/* Footer */}
 			<footer
-				class="mt-16 border-t border-zinc-200 pt-8 text-center text-zinc-400 text-sm space-y-3"
+				class="mt-8 border-t border-zinc-200 pt-6 text-center text-zinc-400 text-xs space-y-2"
 			>
 				<p>
 					Processed entirely in your browser. No data leaves your

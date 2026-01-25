@@ -60,10 +60,10 @@ export default function FileUploader() {
     const totalTypingTokens = files.reduce((acc, f) => acc + (f.tokenCount || 0), 0);
 
     return (
-        <div className="max-w-4xl mx-auto space-y-8">
+        <div className="max-w-4xl mx-auto space-y-6">
             {/* Drop Zone */}
             <div
-                className={`border-2 border-dashed rounded-2xl p-12 text-center transition-all duration-200 cursor-pointer relative group
+                className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all duration-200 cursor-pointer relative group
                 ${globalStatus === 'processing'
                         ? 'bg-zinc-50 border-zinc-200 cursor-not-allowed opacity-75'
                         : 'bg-white hover:bg-zinc-50 border-zinc-300 hover:border-indigo-400'}`}
@@ -80,49 +80,49 @@ export default function FileUploader() {
                     onChange={handleFileChange}
                     disabled={globalStatus === 'processing'}
                 />
-                <div className="space-y-4 pointer-events-none">
-                    <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center transition-colors ${globalStatus === 'processing' ? 'bg-zinc-100' : 'bg-indigo-50 group-hover:bg-indigo-100'}`}>
-                        <svg className={`w-8 h-8 transition-colors ${globalStatus === 'processing' ? 'text-zinc-400' : 'text-indigo-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="space-y-3 pointer-events-none">
+                    <div className={`w-12 h-12 mx-auto rounded-full flex items-center justify-center transition-colors ${globalStatus === 'processing' ? 'bg-zinc-100' : 'bg-indigo-50 group-hover:bg-indigo-100'}`}>
+                        <svg className={`w-6 h-6 transition-colors ${globalStatus === 'processing' ? 'text-zinc-400' : 'text-indigo-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                         </svg>
                     </div>
                     <div>
-                        <p className="text-lg font-semibold text-zinc-900">
+                        <p className="text-base font-semibold text-zinc-900">
                             Drop EPUB files here
                         </p>
-                        <p className="text-sm text-zinc-500 mt-1">or click to browse from your computer</p>
+                        <p className="text-xs text-zinc-500 mt-0.5">or click to browse from your computer</p>
                     </div>
                 </div>
             </div>
 
             {/* Options Panel */}
-            <div className="bg-white rounded-2xl shadow-sm border border-zinc-200 p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-zinc-200 p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
                     <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Processing Settings</h3>
-                    <div className="flex flex-wrap gap-6">
-                        <label className="flex items-center gap-3 cursor-pointer group">
+                    <div className="flex flex-wrap gap-4">
+                        <label className="flex items-center gap-2 cursor-pointer group">
                             <div className="relative flex items-center">
                                 <input
                                     type="checkbox"
                                     checked={options.removeImages}
                                     onChange={e => setOptions({ ...options, removeImages: e.target.checked })}
-                                    className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-zinc-300 transition-all checked:border-indigo-600 checked:bg-indigo-600 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-zinc-300 transition-all checked:border-indigo-600 checked:bg-indigo-600 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                                 />
-                                <svg className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 w-3.5 h-3.5" viewBox="0 0 14 14" fill="none">
+                                <svg className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 w-3 h-3" viewBox="0 0 14 14" fill="none">
                                     <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
                             </div>
                             <span className="text-sm text-zinc-600 group-hover:text-zinc-900 transition-colors">Remove Images</span>
                         </label>
-                        <label className="flex items-center gap-3 cursor-pointer group">
+                        <label className="flex items-center gap-2 cursor-pointer group">
                             <div className="relative flex items-center">
                                 <input
                                     type="checkbox"
                                     checked={options.skipLinks}
                                     onChange={e => setOptions({ ...options, skipLinks: e.target.checked })}
-                                    className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-zinc-300 transition-all checked:border-indigo-600 checked:bg-indigo-600 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                    className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-zinc-300 transition-all checked:border-indigo-600 checked:bg-indigo-600 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                                 />
-                                <svg className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 w-3.5 h-3.5" viewBox="0 0 14 14" fill="none">
+                                <svg className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 w-3 h-3" viewBox="0 0 14 14" fill="none">
                                     <path d="M11.6666 3.5L5.24992 9.91667L2.33325 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                 </svg>
                             </div>
@@ -131,15 +131,15 @@ export default function FileUploader() {
                     </div>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                     <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Output Format</h3>
-                    <div className="flex gap-4">
+                    <div className="flex gap-3">
                         {[
                             { value: 'markdown', label: 'Markdown', icon: 'M' },
                             { value: 'docx', label: 'DOCX', icon: 'W' }
                         ].map((fmt) => (
                             <label key={fmt.value} className={`
-                                flex-1 relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all duration-200
+                                flex-1 relative flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all duration-200
                                 ${outputFormat === fmt.value
                                     ? 'bg-indigo-50 border-indigo-200 shadow-sm'
                                     : 'bg-white border-zinc-200 hover:border-zinc-300'
@@ -154,7 +154,7 @@ export default function FileUploader() {
                                     onChange={() => setOutputFormat(fmt.value as any)}
                                 />
                                 <div className={`
-                                    w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm
+                                    w-6 h-6 rounded flex items-center justify-center font-bold text-xs
                                     ${outputFormat === fmt.value ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-500'}
                                 `}>
                                     {fmt.icon}
@@ -163,7 +163,7 @@ export default function FileUploader() {
                                     {fmt.label}
                                 </span>
                                 {outputFormat === fmt.value && (
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-indigo-500"></div>
+                                    <div className="absolute right-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
                                 )}
                             </label>
                         ))}
@@ -223,8 +223,8 @@ export default function FileUploader() {
                                                 </div>
                                             ) : null}
                                             <span className={`text-xs ${item.status === 'error' ? 'text-rose-500' :
-                                                    item.status === 'complete' ? 'text-emerald-600' :
-                                                        'text-zinc-500'
+                                                item.status === 'complete' ? 'text-emerald-600' :
+                                                    'text-zinc-500'
                                                 }`}>
                                                 {item.status === 'error' ? 'Failed' : item.progressText}
                                             </span>
