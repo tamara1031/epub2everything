@@ -1,8 +1,11 @@
 import { asBlob } from 'html-docx-js-typescript';
 import DOMPurify from 'dompurify';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import type { EpubStructure, ConversionOptions } from '../epub/models';
 import { EpubParser } from '../epub/parser';
 import { estimateTokens } from '../epub/utils';
+import { DocxDocument, type DocxChapter } from '../templates/DocxDocument';
 
 export class DocxConverterService {
   async convert(
@@ -12,11 +15,7 @@ export class DocxConverterService {
     updateProgress: (val: number, text: string) => void
   ): Promise<{ data: Blob; tokens: number }> {
     const totalChapters = structure.spine.length;
-    let fullHtml = '';
-
-    fullHtml += `<h1>${structure.metadata.title || 'Untitled'}</h1>`;
-    if (structure.metadata.creator) fullHtml += `<p><strong>Author:</strong> ${structure.metadata.creator}</p>`;
-    fullHtml += '<hr/>';
+    const chapters: DocxChapter[] = [];
 
     for (let i = 0; i < totalChapters; i++) {
       const progressVal = 10 + Math.floor((i / totalChapters) * 80);
@@ -57,8 +56,12 @@ export class DocxConverterService {
             img.replaceWith(span);
           });
         }
-        fullHtml += doc.body.innerHTML;
-        fullHtml += '<br style="page-break-after: always;" />';
+
+        chapters.push({
+          id: itemRef.idref,
+          content: doc.body.innerHTML
+        });
+
       } catch (err) {
         console.error(`Error processing chapter ${i}`, err);
       }
@@ -66,8 +69,17 @@ export class DocxConverterService {
     }
 
     updateProgress(95, 'Generating DOCX...');
+
+    const element = React.createElement(DocxDocument, {
+      title: structure.metadata.title || 'Untitled',
+      author: structure.metadata.creator,
+      chapters: chapters
+    });
+
+    const fullHtml = renderToStaticMarkup(element);
     const blob = await asBlob(fullHtml) as Blob;
     const textOnly = fullHtml.replace(/<[^>]*>/g, ' ');
+
     return { data: blob, tokens: estimateTokens(textOnly) };
   }
 }

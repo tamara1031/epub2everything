@@ -6,7 +6,7 @@ import DocxConverter from "../components/converters/DocxConverter.astro";
 import PdfConverter from "../components/converters/PdfConverter.astro";
 import GalleryExtractor from "../components/converters/GalleryExtractor.astro";
 import GlobalDropOverlay from "../components/common/GlobalDropOverlay.astro";
-import TabOrchestrator from "../components/common/TabOrchestrator.astro";
+import TabPanel from "../components/common/TabPanel.astro";
 import ToolButton from "../components/common/ToolButton.astro";
 ---
 
@@ -56,7 +56,6 @@ import ToolButton from "../components/common/ToolButton.astro";
 					title="Markdown"
 					description="LLM Context"
 					color="indigo"
-					isActive={true}
 				>
 					<svg
 						class="w-6 h-6"
@@ -143,18 +142,18 @@ import ToolButton from "../components/common/ToolButton.astro";
 				class="relative max-w-5xl mx-auto min-h-[500px] reveal"
 				style="animation-delay: 0.3s"
 			>
-				<div data-panel="md" class="tab-panel">
+				<TabPanel id="md">
 					<MarkdownConverter />
-				</div>
-				<div data-panel="docx" class="tab-panel hidden">
+				</TabPanel>
+				<TabPanel id="docx">
 					<DocxConverter />
-				</div>
-				<div data-panel="pdf" class="tab-panel hidden">
+				</TabPanel>
+				<TabPanel id="pdf">
 					<PdfConverter />
-				</div>
-				<div data-panel="gallery" class="tab-panel hidden">
+				</TabPanel>
+				<TabPanel id="gallery">
 					<GalleryExtractor />
-				</div>
+				</TabPanel>
 			</div>
 
 			{/* Footer */}
@@ -198,5 +197,4 @@ import ToolButton from "../components/common/ToolButton.astro";
 		</div>
 	</main>
 	<GlobalDropOverlay />
-	<TabOrchestrator />
 </Layout>

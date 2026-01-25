@@ -1,0 +1,77 @@
+---
+import FileRow from "./FileRow.astro";
+
+interface Props {
+    mode: "md" | "docx" | "pdf" | "gallery";
+    color: string;
+}
+
+const { mode, color } = Astro.props;
+---
+
+<epub-file-list
+    data-mode={mode}
+    data-color={color}
+    class="divide-y divide-zinc-100 block"
+>
+    <FileRow />
+    {/* Include FileRow to ensure its script runs and template is available */}
+</epub-file-list>
+
+<script>
+    import {
+        filesStore,
+        type UploaderMode,
+    } from "../../lib/application/ConversionContext";
+
+    class EpubFileList extends HTMLElement {
+        private mode!: UploaderMode;
+        private color!: string;
+        private unsubscribe?: () => void;
+
+        connectedCallback() {
+            this.mode = this.getAttribute("data-mode") as UploaderMode;
+            this.color = this.getAttribute("data-color") || "indigo";
+
+            this.unsubscribe = filesStore.subscribe((filesMap) => {
+                const files = filesMap[this.mode];
+                this.reconcile(files);
+            });
+        }
+
+        disconnectedCallback() {
+            this.unsubscribe?.();
+        }
+
+        private reconcile(files: any[]) {
+            const currentIds = new Set(files.map((f) => f.id));
+            const existingRows = Array.from(
+                this.querySelectorAll("epub-file-row[data-id]"),
+            );
+
+            // Remove rows that no longer exist
+            existingRows.forEach((row) => {
+                const id = row.getAttribute("data-id");
+                if (id && !currentIds.has(id)) {
+                    row.remove();
+                }
+            });
+
+            // Add new rows
+            const existingIds = new Set(
+                existingRows.map((row) => row.getAttribute("data-id")),
+            );
+            files.forEach((file) => {
+                if (!existingIds.has(file.id)) {
+                    const row = document.createElement("epub-file-row");
+                    row.setAttribute("data-id", file.id);
+                    row.setAttribute("data-mode", this.mode);
+                    row.setAttribute("data-color", this.color);
+                    this.appendChild(row);
+                }
+            });
+        }
+    }
+
+    customElements.define("epub-file-list", EpubFileList);
+</script>

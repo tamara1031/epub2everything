@@ -4,10 +4,9 @@ interface Props {
     title: string;
     description: string;
     color: "indigo" | "blue" | "emerald" | "amber";
-    isActive?: boolean;
 }
 
-const { id, title, description, color, isActive = false } = Astro.props;
+const { id, title, description, color } = Astro.props;
 
 const colorMap = {
     indigo: {
@@ -45,15 +44,12 @@ const colorMap = {
 };
 
 const c = colorMap[color];
-const activeClasses = isActive
-    ? `${c.border} ${c.shadow} -translate-y-0.5`
-    : "border-zinc-100 opacity-80 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 hover:border-zinc-200 hover:-translate-y-0.5";
 ---
 
-<button
+<tab-button
     data-tab={id}
     data-color={color}
-    class=`tab-btn group relative flex flex-row items-center gap-3 p-3 lg:p-4 rounded-2xl bg-white border-2 transition-all duration-300 ${activeClasses}`
+    class="group relative flex flex-row items-center gap-3 p-3 lg:p-4 rounded-2xl bg-white border-2 transition-all duration-300 border-zinc-100 opacity-80 grayscale-[0.5] hover:opacity-100 hover:grayscale-0 hover:border-zinc-200 hover:-translate-y-0.5"
 >
     <div
         class=`flex-shrink-0 w-10 h-10 rounded-xl ${c.bg} ${c.text} flex items-center justify-center group-hover:scale-110 transition-transform`
@@ -69,8 +65,67 @@ const activeClasses = isActive
         </p>
     </div>
     <div
-        class=`flex-shrink-0 active-dot transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-0'}`
+        class="flex-shrink-0 active-dot opacity-0 transition-opacity duration-300"
     >
         <div class=`w-1.5 h-1.5 rounded-full ${c.dot} ring-4 ${c.ring}`></div>
     </div>
-</button>
+</tab-button>
+
+<script>
+    import {
+        activeTab,
+        ConversionContext,
+    } from "../../lib/application/ConversionContext";
+
+    class TabButton extends HTMLElement {
+        private unsubscribe?: () => void;
+
+        connectedCallback() {
+            const id = this.dataset.tab;
+            const color = this.dataset.color || "indigo";
+
+            this.unsubscribe = activeTab.subscribe((mode) => {
+                const isActive = mode === id;
+                const dot = this.querySelector(".active-dot");
+
+                if (isActive) {
+                    this.classList.add(
+                        `border-${color}-600`,
+                        "shadow-xl",
+                        `shadow-${color}-100`,
+                        "-translate-y-0.5",
+                    );
+                    this.classList.remove(
+                        "border-zinc-100",
+                        "opacity-80",
+                        "grayscale-[0.5]",
+                    );
+                    dot?.classList.replace("opacity-0", "opacity-100");
+                } else {
+                    this.classList.remove(
+                        `border-${color}-600`,
+                        `shadow-xl`,
+                        `shadow-${color}-100`,
+                        `-translate-y-0.5`,
+                    );
+                    this.classList.add(
+                        "border-zinc-100",
+                        "opacity-80",
+                        "grayscale-[0.5]",
+                    );
+                    dot?.classList.replace("opacity-100", "opacity-0");
+                }
+            });
+
+            this.addEventListener("click", () => {
+                if (id) ConversionContext.setActiveTab(id as any);
+            });
+        }
+
+        disconnectedCallback() {
+            this.unsubscribe?.();
+        }
+    }
+
+    customElements.define("tab-button", TabButton);
+</script>

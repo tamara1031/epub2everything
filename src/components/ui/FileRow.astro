@@ -1,0 +1,231 @@
+<template id="file-row-template">
+    <div class="p-4 flex flex-col gap-4 transition-all hover:bg-zinc-50/50">
+        <div class="flex items-center gap-4">
+            <div id="row-icon-container"></div>
+            <div class="flex-1 min-w-0">
+                <div class="flex justify-between mb-1">
+                    <span
+                        id="row-filename"
+                        class="text-sm font-semibold text-zinc-900 truncate pr-2"
+                    ></span>
+                    <span
+                        id="row-tokens"
+                        class="text-[10px] font-mono text-zinc-400"></span>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <div
+                        id="row-progress-bar"
+                        class="hidden w-full h-1 bg-zinc-100 rounded-full overflow-hidden"
+                    >
+                        <div
+                            id="row-progress-fill"
+                            class="h-full transition-all duration-300"
+                        >
+                        </div>
+                    </div>
+                    <span
+                        id="row-status"
+                        class="text-[10px] uppercase font-bold tracking-tight text-zinc-400"
+                    ></span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button
+                    class="btn-action hidden p-2 rounded-lg transition-all"
+                    title="Download"
+                >
+                    <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        ><path
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"></path></svg
+                    >
+                </button>
+                <button
+                    class="btn-remove p-2 text-zinc-300 hover:text-rose-500 rounded-lg transition-all"
+                >
+                    <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        ><path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"></path></svg
+                    >
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    import JSZip from "jszip";
+    import {
+        filesStore,
+        ConversionContext,
+        type FileItem,
+        type UploaderMode,
+    } from "../../lib/application/ConversionContext";
+
+    class EpubFileRow extends HTMLElement {
+        private fileId!: string;
+        private mode!: UploaderMode;
+        private unsubscribe?: () => void;
+
+        connectedCallback() {
+            this.fileId = this.getAttribute("data-id") || "";
+            this.mode =
+                (this.getAttribute("data-mode") as UploaderMode) || "md";
+            const color = this.getAttribute("data-color") || "indigo";
+
+            const template = document.getElementById(
+                "file-row-template",
+            ) as HTMLTemplateElement;
+            const content = template.content.cloneNode(
+                true,
+            ) as DocumentFragment;
+            this.appendChild(content);
+
+            // Setup static listeners
+            this.querySelector(".btn-remove")?.addEventListener("click", () => {
+                ConversionContext.removeFile(this.mode, this.fileId);
+            });
+
+            this.querySelector(".btn-action")?.addEventListener("click", () => {
+                const item = filesStore
+                    .get()
+                    [this.mode].find((f) => f.id === this.fileId);
+                if (item) this.handleAction(item);
+            });
+
+            // Subscribe to this specific file's state
+            this.unsubscribe = filesStore.subscribe((filesMap) => {
+                const item = filesMap[this.mode].find(
+                    (f) => f.id === this.fileId,
+                );
+                if (item) {
+                    this.updateUI(item, color);
+                }
+            });
+        }
+
+        disconnectedCallback() {
+            this.unsubscribe?.();
+        }
+
+        private updateUI(item: FileItem, color: string) {
+            const iconContainer = this.querySelector("#row-icon-container")!;
+            const filename = this.querySelector("#row-filename")!;
+            const tokens = this.querySelector("#row-tokens")!;
+            const progressBar = this.querySelector("#row-progress-bar")!;
+            const progressFill = this.querySelector("#row-progress-fill")!;
+            const statusText = this.querySelector("#row-status")!;
+            const btnAction = this.querySelector(
+                ".btn-action",
+            ) as HTMLButtonElement;
+
+            // Filename & Tokens
+            filename.textContent = item.file.name;
+            tokens.textContent = item.tokenCount
+                ? `~${Math.ceil(item.tokenCount / 1000)}k`
+                : "";
+
+            // Icon
+            const isComplete = item.status === "complete";
+            const isError = item.status === "error";
+            const isProcessing =
+                item.status === "converting" || item.status === "parsing";
+
+            if (item.cover) {
+                iconContainer.innerHTML = `<img src="${item.cover}" class="w-10 h-14 object-cover rounded shadow-sm" />`;
+            } else {
+                iconContainer.innerHTML = `<div class="w-10 h-10 rounded-lg ${isComplete ? "bg-emerald-50 text-emerald-600" : "bg-zinc-100 text-zinc-400"} flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                   </div>`;
+            }
+
+            // Progress
+            if (isProcessing) {
+                progressBar.classList.remove("hidden");
+                progressFill.style.width = `${item.progress}%`;
+                progressFill.className = `h-full bg-${color}-500 transition-all duration-300`;
+            } else {
+                progressBar.classList.add("hidden");
+            }
+
+            // Status
+            statusText.textContent = item.progressText;
+            statusText.className = `text-[10px] uppercase font-bold tracking-tight ${isError ? "text-rose-500" : isComplete ? "text-emerald-500" : "text-zinc-400"}`;
+
+            // Action Button
+            if (isComplete) {
+                btnAction.classList.remove("hidden");
+                const btnColor =
+                    this.mode === "pdf"
+                        ? "text-emerald-600"
+                        : this.mode === "gallery"
+                          ? "text-amber-600"
+                          : "text-indigo-600";
+                btnAction.className = `btn-action p-2 ${btnColor} hover:bg-zinc-100 rounded-lg transition-all`;
+            } else {
+                btnAction.classList.add("hidden");
+            }
+        }
+
+        private async handleAction(item: FileItem) {
+            if (!item.result) return;
+            if (this.mode === "pdf") {
+                const win = window.open("", "_blank");
+                if (win) {
+                    win.document.write(item.result);
+                    win.document.close();
+                    win.onload = () => win.print();
+                }
+                return;
+            }
+            if (this.mode === "gallery" && Array.isArray(item.result)) {
+                const zip = new JSZip();
+                item.result.forEach((img) =>
+                    zip.file(img.name, img.data.split(",")[1], {
+                        base64: true,
+                    }),
+                );
+                const blob = await zip.generateAsync({ type: "blob" });
+                this.download(
+                    blob,
+                    `${item.file.name.replace(/\.epub$/i, "")}_gallery.zip`,
+                );
+                return;
+            }
+            const blob =
+                item.result instanceof Blob
+                    ? item.result
+                    : new Blob([item.result], { type: "text/markdown" });
+            this.download(
+                blob,
+                `${item.file.name.replace(/\.epub$/i, "")}.${item.extension || "md"}`,
+            );
+        }
+
+        private download(blob: Blob, name: string) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    customElements.define("epub-file-row", EpubFileRow);
+</script>

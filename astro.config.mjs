@@ -4,10 +4,12 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+import react from '@astrojs/react';
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://epub2everything.otama-playground.com',
-  integrations: [],
+  integrations: [react()],
 
   vite: {
     plugins: [

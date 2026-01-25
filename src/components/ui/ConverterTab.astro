@@ -1,5 +1,6 @@
 ---
 import DropZone from "./DropZone.astro";
+import FileList from "./FileList.astro";
 
 interface Props {
     mode: "md" | "docx" | "pdf" | "gallery";
@@ -58,9 +59,7 @@ const { mode, color, title, subtitle } = Astro.props;
             </button>
         </div>
 
-        <div id="file-list" class="divide-y divide-zinc-100">
-            {/* Rows will be injected here */}
-        </div>
+        <FileList mode={mode} color={color} />
 
         <div class="p-4 bg-zinc-50/30 border-t border-zinc-100/50">
             <button
@@ -74,49 +73,36 @@ const { mode, color, title, subtitle } = Astro.props;
 </epub-converter>
 
 <script>
-    import JSZip from "jszip";
     import {
         ConversionContext,
-        type FileItem,
+        filesStore,
+        isProcessing,
         type UploaderMode,
     } from "../../lib/application/ConversionContext";
 
     class EpubConverterUI extends HTMLElement {
         private mode!: UploaderMode;
-        private color!: string;
         private unsubscribe?: () => void;
-
-        constructor() {
-            super();
-        }
 
         connectedCallback() {
             this.mode = this.getAttribute("data-mode") as UploaderMode;
-            this.color = this.getAttribute("data-color") || "indigo";
-
             this.setupListeners();
 
-            // Subscribe to context
-            this.unsubscribe = ConversionContext.subscribe(
-                this.mode,
-                (files, processing) => {
-                    this.render(files, processing);
-                },
-            );
+            this.unsubscribe = filesStore.subscribe((filesMap) => {
+                const files = filesMap[this.mode];
+                this.updateContainerState(files, isProcessing.get());
+            });
 
-            // Global drop event
-            window.addEventListener(
-                "epub2everything:files-dropped",
-                this.handleGlobalDrop.bind(this),
-            );
+            isProcessing.subscribe((processing) => {
+                this.updateContainerState(
+                    filesStore.get()[this.mode],
+                    processing,
+                );
+            });
         }
 
         disconnectedCallback() {
             this.unsubscribe?.();
-            window.removeEventListener(
-                "epub2everything:files-dropped",
-                this.handleGlobalDrop,
-            );
         }
 
         private setupListeners() {
@@ -144,8 +130,6 @@ const { mode, color, title, subtitle } = Astro.props;
                 const options = this.getOptions();
                 ConversionContext.runConversion(this.mode, options);
             });
-
-            // Drag over effects handled in component or CSS
         }
 
         private getOptions() {
@@ -170,20 +154,10 @@ const { mode, color, title, subtitle } = Astro.props;
             };
         }
 
-        private handleGlobalDrop(e: any) {
-            const activeTab = document
-                .querySelector(".tab-btn[data-tab].shadow-xl")
-                ?.getAttribute("data-tab");
-            if (activeTab === this.mode && e.detail && e.detail.files) {
-                ConversionContext.addFiles(this.mode, e.detail.files);
-            }
-        }
-
-        private render(files: FileItem[], processing: boolean) {
+        private updateContainerState(files: any[], processing: boolean) {
             const listContainer = this.querySelector(
                 "#file-list-container",
             ) as HTMLElement;
-            const listEl = this.querySelector("#file-list") as HTMLElement;
             const countEl = this.querySelector("#file-count") as HTMLElement;
             const btnProcess = this.querySelector(
                 "#btn-process-all",
@@ -191,126 +165,15 @@ const { mode, color, title, subtitle } = Astro.props;
 
             if (files.length === 0) {
                 listContainer.classList.add("hidden");
-                return;
+            } else {
+                listContainer.classList.remove("hidden");
+                countEl.textContent = files.length.toString();
+                btnProcess.disabled =
+                    processing || files.every((f) => f.status === "complete");
+                btnProcess.textContent = processing
+                    ? "Processing..."
+                    : `Process ${files.length} Files`;
             }
-
-            listContainer.classList.remove("hidden");
-            countEl.textContent = files.length.toString();
-            listEl.innerHTML = "";
-
-            files.forEach((item) => {
-                const row = this.createRow(item, processing);
-                listEl.appendChild(row);
-            });
-
-            btnProcess.disabled =
-                processing || files.every((f) => f.status === "complete");
-            btnProcess.textContent = processing
-                ? "Processing..."
-                : `Process ${files.length} Files`;
-        }
-
-        private createRow(item: FileItem, processing: boolean): HTMLElement {
-            const div = document.createElement("div");
-            div.className =
-                "p-4 flex flex-col gap-4 transition-all hover:bg-zinc-50/50";
-
-            const isComplete = item.status === "complete";
-            const isError = item.status === "error";
-            const isProcessing =
-                item.status === "converting" || item.status === "parsing";
-
-            const iconHtml = item.cover
-                ? `<img src="${item.cover}" class="w-10 h-14 object-cover rounded shadow-sm" />`
-                : `<div class="w-10 h-10 rounded-lg ${isComplete ? "bg-emerald-50 text-emerald-600" : "bg-zinc-100 text-zinc-400"} flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                   </div>`;
-
-            let actionBtn = "";
-            if (isComplete) {
-                const color =
-                    this.mode === "pdf"
-                        ? "text-emerald-600"
-                        : this.mode === "gallery"
-                          ? "text-amber-600"
-                          : "text-indigo-600";
-                actionBtn = `<button class="btn-action p-2 ${color} hover:bg-zinc-100 rounded-lg transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-            }
-
-            div.innerHTML = `
-                <div class="flex items-center gap-4">
-                    ${iconHtml}
-                    <div class="flex-1 min-w-0">
-                        <div class="flex justify-between mb-1">
-                            <span class="text-sm font-semibold text-zinc-900 truncate pr-2">${item.file.name}</span>
-                            ${item.tokenCount ? `<span class="text-[10px] font-mono text-zinc-400">~${Math.ceil(item.tokenCount / 1000)}k</span>` : ""}
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            ${isProcessing ? `<div class="w-full h-1 bg-zinc-100 rounded-full overflow-hidden"><div class="h-full bg-${this.color}-500 transition-all duration-300" style="width: ${item.progress}%"></div></div>` : ""}
-                            <span class="text-[10px] uppercase font-bold tracking-tight ${isError ? "text-rose-500" : isComplete ? "text-emerald-500" : "text-zinc-400"}">${item.progressText}</span>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        ${actionBtn}
-                        <button class="btn-remove p-2 text-zinc-300 hover:text-rose-500 rounded-lg transition-all" ${processing ? "disabled" : ""}><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></button>
-                    </div>
-                </div>
-            `;
-
-            div.querySelector(".btn-remove")?.addEventListener("click", () =>
-                ConversionContext.removeFile(this.mode, item.id),
-            );
-            div.querySelector(".btn-action")?.addEventListener("click", () =>
-                this.handleAction(item),
-            );
-
-            return div;
-        }
-
-        private async handleAction(item: FileItem) {
-            if (!item.result) return;
-            if (this.mode === "pdf") {
-                const win = window.open("", "_blank");
-                if (win) {
-                    win.document.write(item.result);
-                    win.document.close();
-                    win.onload = () => win.print();
-                }
-                return;
-            }
-            if (this.mode === "gallery" && Array.isArray(item.result)) {
-                const zip = new JSZip();
-                item.result.forEach((img) =>
-                    zip.file(img.name, img.data.split(",")[1], {
-                        base64: true,
-                    }),
-                );
-                const blob = await zip.generateAsync({ type: "blob" });
-                this.download(
-                    blob,
-                    `${item.file.name.replace(/\.epub$/i, "")}_gallery.zip`,
-                );
-                return;
-            }
-            const blob =
-                item.result instanceof Blob
-                    ? item.result
-                    : new Blob([item.result], { type: "text/markdown" });
-            this.download(
-                blob,
-                `${item.file.name.replace(/\.epub$/i, "")}.${item.extension || "md"}`,
-            );
-        }
-
-        private download(blob: Blob, name: string) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = name;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
         }
     }
 

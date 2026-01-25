@@ -1,0 +1,43 @@
+---
+interface Props {
+    id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<tab-panel data-panel={id} class="hidden">
+    <slot />
+</tab-panel>
+
+<script>
+    import { activeTab } from "../../lib/application/ConversionContext";
+
+    class TabPanel extends HTMLElement {
+        private unsubscribe?: () => void;
+
+        connectedCallback() {
+            const id = this.dataset.panel;
+
+            this.unsubscribe = activeTab.subscribe((mode) => {
+                const isActive = mode === id;
+                if (isActive) {
+                    this.classList.remove("hidden");
+                    const box = this.querySelector(".converter-box");
+                    if (box) {
+                        void (box as HTMLElement).offsetWidth;
+                        box.classList.add("reveal");
+                    }
+                } else {
+                    this.classList.add("hidden");
+                }
+            });
+        }
+
+        disconnectedCallback() {
+            this.unsubscribe?.();
+        }
+    }
+
+    customElements.define("tab-panel", TabPanel);
+</script>
