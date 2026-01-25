@@ -27,6 +27,10 @@ const ogImageURL = new URL(image, siteUrl);
 <!doctype html>
 <html lang="en">
 	<head>
+		<script is:inline>
+			// Workaround for using React components in standard Astro scripts without hydration
+			window.__vite_plugin_react_preamble_installed__ = true;
+		</script>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
