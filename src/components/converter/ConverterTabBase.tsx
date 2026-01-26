@@ -157,8 +157,8 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
             </DropZone>
 
             {options.length > 0 && (
-                <div className="bg-white border border-zinc-100 rounded-2xl p-5">
-                    <h3 className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest mb-4">
+                <div className="bg-white border border-zinc-100 rounded-2xl p-4 sm:p-5">
+                    <h3 className="text-[10px] sm:text-[11px] font-bold text-zinc-400 uppercase tracking-widest mb-3 sm:mb-4">
                         Settings
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -179,7 +179,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
 
             {files.length > 0 && (
                 <div className="bg-white border border-zinc-100 rounded-2xl overflow-hidden shadow-sm">
-                    <div className="px-5 py-4 border-b border-zinc-50 flex justify-between items-center bg-zinc-50/10">
+                    <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-zinc-50 flex justify-between items-center bg-zinc-50/10">
                         <div className="flex items-center gap-3">
                             <span className="bg-zinc-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                                 {files.length}

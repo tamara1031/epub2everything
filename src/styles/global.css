@@ -13,7 +13,7 @@
 
 @layer base {
     body {
-        @apply bg-background text-zinc-900 antialiased overflow-hidden;
+        @apply bg-background text-zinc-900 antialiased;
         font-family: var(--font-sans);
     }
 }
@@ -32,7 +32,7 @@
     }
 
     .app-container {
-        @apply flex flex-col h-screen max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 overflow-hidden;
+        @apply flex flex-col min-h-screen max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
     }
 
     .no-scrollbar::-webkit-scrollbar {

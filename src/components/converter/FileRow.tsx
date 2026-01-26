@@ -62,8 +62,8 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode }) => {
     };
 
     return (
-        <div className="p-3 sm:p-4 flex flex-col gap-4 transition-all hover:bg-zinc-50/30">
-            <div className="flex items-center gap-4">
+        <div className="p-3 sm:p-4 flex flex-col gap-3 sm:gap-4 transition-all hover:bg-zinc-50/30">
+            <div className="flex items-center gap-3 sm:gap-4">
                 {/* Icon */}
                 <div className="flex-shrink-0">
                     {item.cover ? (
@@ -80,7 +80,7 @@ export const FileRow: FunctionalComponent<Props> = ({ item, mode }) => {
                 <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-start mb-2">
                         <div className="flex flex-col min-w-0">
-                            <span className="text-sm font-semibold text-zinc-900 truncate">
+                            <span className="text-xs sm:text-sm font-semibold text-zinc-900 truncate">
                                 {item.file.name}
                             </span>
                             <span className={`text-[10px] uppercase font-bold tracking-wider mt-1 ${isError ? "text-rose-500" : isComplete ? "text-zinc-400" : "text-zinc-400"}`}>

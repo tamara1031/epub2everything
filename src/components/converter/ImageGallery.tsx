@@ -69,25 +69,25 @@ export const ImageGallery: FunctionalComponent<Props> = ({ images }) => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between p-5 border-b border-zinc-50">
-                            <span className="text-sm font-semibold text-zinc-900 truncate pr-10">
+                        <div className="flex items-center justify-between p-3 sm:p-5 border-b border-zinc-50">
+                            <span className="text-xs sm:text-sm font-semibold text-zinc-900 truncate pr-4 sm:pr-10">
                                 {selectedImage.name}
                             </span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                                 <button
                                     onClick={() => downloadImage(selectedImage)}
-                                    className="flex items-center gap-1.5 px-4 py-2 bg-zinc-900 text-white text-xs font-bold rounded-xl transition-all hover:bg-zinc-800"
+                                    className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-zinc-900 text-white text-[10px] sm:text-xs font-bold rounded-xl transition-all hover:bg-zinc-800"
                                 >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                                     </svg>
-                                    Download
+                                    <span className="hidden sm:inline">Download</span>
                                 </button>
                                 <button
                                     onClick={closeModal}
                                     className="p-2 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded-xl transition-all"
                                 >
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
                                 </button>

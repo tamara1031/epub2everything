@@ -11,10 +11,12 @@ import ToolButton from "../components/common/ToolButton.astro";
 ---
 
 <Layout>
-	<main class="app-container">
+	<main class="app-container lg:h-screen lg:overflow-hidden">
 		{/* Compact Header */}
-		<header class="flex items-center justify-between py-6">
-			<div class="flex items-center gap-4">
+		<header
+			class="flex flex-col sm:flex-row items-center justify-between py-4 sm:py-6 gap-4"
+		>
+			<div class="flex items-center gap-3 sm:gap-4 w-full sm:w-auto">
 				<div
 					class="p-2.5 bg-white rounded-2xl shadow-sm border border-zinc-100"
 				>
@@ -145,11 +147,11 @@ import ToolButton from "../components/common/ToolButton.astro";
 
 			{/* Main Converter Panel */}
 			<div
-				class="flex-1 glass rounded-3xl overflow-hidden flex flex-col border border-zinc-200/50"
+				class="flex-1 glass rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col border border-zinc-200/50 mb-6 lg:mb-0"
 			>
 				<div
 					id="converter-panels"
-					class="flex-1 overflow-y-auto p-6 sm:p-8"
+					class="flex-1 lg:overflow-y-auto p-5 sm:p-8"
 				>
 					<TabPanel id="md">
 						<MarkdownConverter client:load />
@@ -169,10 +171,10 @@ import ToolButton from "../components/common/ToolButton.astro";
 
 		{/* Footer - Minimal */}
 		<footer
-			class="py-4 text-center border-t border-zinc-100 flex items-center justify-between gap-4"
+			class="py-4 text-center border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-4 mt-auto"
 		>
 			<p
-				class="text-[10px] font-medium text-zinc-400 uppercase tracking-widest hidden sm:block"
+				class="text-[10px] font-medium text-zinc-400 uppercase tracking-widest"
 			>
 				Processed in-browser • Secure • Fast
 			</p>
