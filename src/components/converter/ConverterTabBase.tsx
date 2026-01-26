@@ -87,41 +87,36 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
             ...optionValues
         };
 
+        const updateFile = (id: string, updates: Partial<FileItem>) => {
+            filesStore.set(filesStore.get().map(f => f.id === id ? { ...f, ...updates } : f));
+        };
+
         const currentFiles = filesStore.get();
 
         for (const item of currentFiles) {
             if (item.status === 'complete') continue;
 
-            const update = (updates: Partial<FileItem>) => {
-                const current = filesStore.get();
-                filesStore.set(current.map(f => f.id === item.id ? { ...f, ...updates } : f));
-            };
-
             try {
-                update({ status: 'parsing', progress: 5, progressText: 'Analyzing EPUB...' });
+                updateFile(item.id, { status: 'parsing', progress: 5, progressText: 'Analyzing EPUB...' });
 
                 const parser = new EpubParser();
                 await parser.load(item.file);
                 const structure = parser.getStructure();
                 const cover = await parser.getCoverImage();
 
-                update({ cover: cover || undefined, status: 'converting', progress: 15 });
+                updateFile(item.id, { cover: cover || undefined, status: 'converting', progress: 15 });
+
+                const onProgress = (val: number, text: string) => updateFile(item.id, { progress: val, progressText: text });
 
                 let result: ConversionResult;
                 if (isGalleryMode) {
-                    const galleryConverter = converter as GalleryConverter;
-                    const res = await galleryConverter.extract(parser, structure, (val: number, text: string) => {
-                        update({ progress: val, progressText: text });
-                    });
+                    const res = await (converter as GalleryConverter).extract(parser, structure, onProgress);
                     result = { ...res, extension: 'zip' };
                 } else {
-                    const standardConverter = converter as StandardConverter;
-                    result = await standardConverter.convert(parser, structure, conversionOptions, (val: number, text: string) => {
-                        update({ progress: val, progressText: text });
-                    });
+                    result = await (converter as StandardConverter).convert(parser, structure, conversionOptions, onProgress);
                 }
 
-                update({
+                updateFile(item.id, {
                     status: 'complete',
                     progress: 100,
                     progressText: 'Done',
@@ -132,7 +127,7 @@ export const ConverterTabBase: FunctionalComponent<Props> = ({
 
             } catch (e: any) {
                 console.error("Conversion failed", e);
-                update({
+                updateFile(item.id, {
                     status: 'error',
                     progressText: 'Failed',
                     error: e.message || 'Unknown error'
